@@ -66,24 +66,30 @@ GetIt, and a test enforces it. The full design, including trade-offs, is in
 
 ## Testing
 
-401 tests:
+445 tests in 35 files, all passing. Measured line coverage of hand-written
+code (generated files excluded) is 96.3%; run `flutter test --coverage` to
+reproduce it.
 
-* unit tests for value objects, validation, calculators, report metrics and use cases;
+* unit tests for value objects, validation rules, calculators, report
+  metrics and use cases, all on in-memory fakes;
 * `bloc_test` cubit tests: loading, empty, loaded, failure (injected with
   mocktail), user actions, filtering, and no duplicate emissions or reloads;
-* repository and category-usage contract suites (CRUD, filtering, search,
-  empty results, usage) run against **real Isar** and the fakes;
+* repository and category-usage contract suites run against **real Isar**
+  and the fakes;
 * mapper tests, and error-handling tests on a closed database;
-* widget tests with `MockCubit` for every screen's loading, empty, error and
-  loaded states;
-* end-to-end flows through the real router and DI: add an expense; search,
-  open details, delete and undo; an exceeded budget; and every screen laid
-  out on a 320 px phone with 1.5× text, where an overflow fails the test;
-* dependency-injection tests: every registration resolves, lifetimes are
-  right, test doubles can replace storage and services, and the real app
-  starts on a real database;
-* architecture tests that fail if domain code imports Flutter, Isar or
-  GetIt, or if presentation code imports Isar, GetIt or the data layer.
+* widget tests for every screen's loading, empty, error and loaded states;
+* workflows through the real router, screens and DI: add income and
+  expenses, invalid input, edit, delete and undo, search, month switching,
+  budgets (set, remove, copy) and categories (create, archive, delete);
+* a database closed under the running app: every screen shows the storage
+  message;
+* every screen laid out on a 320 px phone with 1.5× text;
+* SOLID tests: new strategies through unchanged workflows, consumers built
+  from reader-only interfaces;
+* architecture tests on the imports of `lib/` and of the isolated tests.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#testing-strategy) for which
+test proves each scenario.
 
 ## Tech
 
