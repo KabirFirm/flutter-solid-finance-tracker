@@ -29,6 +29,7 @@ import 'package:personal_finance_management/features/transactions/data/repositor
 import 'package:personal_finance_management/features/transactions/domain/repositories/transaction_repository.dart';
 import 'package:personal_finance_management/features/transactions/domain/usecases/save_transaction.dart';
 import 'package:personal_finance_management/features/transactions/domain/validation/transaction_validator.dart';
+import 'package:personal_finance_management/features/transactions/presentation/cubit/transaction_details_cubit.dart';
 import 'package:personal_finance_management/features/transactions/presentation/cubit/transaction_form_cubit.dart';
 import 'package:personal_finance_management/features/transactions/presentation/cubit/transaction_list_cubit.dart';
 
@@ -66,6 +67,7 @@ final _everyRegistration = <String, Object Function(GetIt)>{
   'DashboardCubit': (sl) => sl<DashboardCubit>(),
   'TransactionListCubit': (sl) => sl<TransactionListCubit>(),
   'TransactionFormCubit': (sl) => sl<TransactionFormCubit>(),
+  'TransactionDetailsCubit': (sl) => sl<TransactionDetailsCubit>(),
   'CategoriesCubit': (sl) => sl<CategoriesCubit>(),
   'BudgetsCubit': (sl) => sl<BudgetsCubit>(),
   'MoneyFormatter': (sl) => sl<MoneyFormatter>(),

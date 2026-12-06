@@ -10,8 +10,10 @@ import '../features/categories/presentation/cubit/categories_cubit.dart';
 import '../features/categories/presentation/pages/categories_page.dart';
 import '../features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import '../features/dashboard/presentation/pages/dashboard_page.dart';
+import '../features/transactions/presentation/cubit/transaction_details_cubit.dart';
 import '../features/transactions/presentation/cubit/transaction_form_cubit.dart';
 import '../features/transactions/presentation/cubit/transaction_list_cubit.dart';
+import '../features/transactions/presentation/pages/transaction_details_page.dart';
 import '../features/transactions/presentation/pages/transaction_form_page.dart';
 import '../features/transactions/presentation/pages/transactions_page.dart';
 import 'app_shell.dart';
@@ -73,6 +75,16 @@ GoRouter buildRouter(GetIt sl) {
                           sl<TransactionFormCubit>()
                             ..load(id: transactionIdOf(state)),
                       child: const TransactionFormPage(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: ':id',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) => BlocProvider(
+                      create: (_) =>
+                          sl<TransactionDetailsCubit>()
+                            ..load(transactionIdOf(state)),
+                      child: TransactionDetailsPage(id: transactionIdOf(state)),
                     ),
                   ),
                 ],

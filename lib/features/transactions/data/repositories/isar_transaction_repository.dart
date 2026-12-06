@@ -32,6 +32,15 @@ class IsarTransactionRepository implements TransactionRepository {
               filter.categoryId != null,
               (query) => query.and().categoryIdEqualTo(filter.categoryId!),
             )
+            .optional(
+              filter.search != null,
+              (query) => query.and().group(
+                (text) => text
+                    .titleContains(filter.search!, caseSensitive: false)
+                    .or()
+                    .descriptionContains(filter.search!, caseSensitive: false),
+              ),
+            )
             .watch(fireImmediately: true)
             .map(_toSortedEntities),
       );

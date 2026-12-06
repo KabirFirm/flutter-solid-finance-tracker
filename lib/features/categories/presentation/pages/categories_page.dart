@@ -71,6 +71,7 @@ class _CategoryTile extends StatelessWidget {
         colorValue: category.colorValue,
       ),
       title: Text(category.name),
+      subtitle: category.isDefault ? const Text('Default') : null,
       onTap: () => CategoryEditorSheet.show(
         context,
         initial: category,

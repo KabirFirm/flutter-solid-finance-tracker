@@ -17,7 +17,8 @@ mixin _$TransactionListState {
 
 /// Null shows both income and expenses.
  TransactionType? get type;/// Null shows every category.
- int? get categoryId;/// All categories, archived included, for labels and filter choices.
+ int? get categoryId;/// The search box text, as typed.
+ String get search;/// All categories, archived included, for labels and filter choices.
  List<CategoryEntity> get categories; TransactionListView get view;
 /// Create a copy of TransactionListState
 /// with the given fields replaced by the non-null parameter values.
@@ -30,20 +31,20 @@ $TransactionListStateCopyWith<TransactionListState> get copyWith => _$Transactio
 @override
 bool operator ==(Object other) {
   final _this = this as TransactionListState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransactionListState&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&const DeepCollectionEquality().equals(other.categories, _this.categories)&&(identical(other.view, _this.view) || other.view == _this.view));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransactionListState&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&(identical(other.search, _this.search) || other.search == _this.search)&&const DeepCollectionEquality().equals(other.categories, _this.categories)&&(identical(other.view, _this.view) || other.view == _this.view));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TransactionListState;
-  return Object.hash(runtimeType,_this.type,_this.categoryId,const DeepCollectionEquality().hash(_this.categories),_this.view);
+  return Object.hash(runtimeType,_this.type,_this.categoryId,_this.search,const DeepCollectionEquality().hash(_this.categories),_this.view);
 }
 
 @override
 String toString() {
   final _this = this as TransactionListState;
-  return 'TransactionListState(type: ${_this.type}, categoryId: ${_this.categoryId}, categories: ${_this.categories}, view: ${_this.view})';
+  return 'TransactionListState(type: ${_this.type}, categoryId: ${_this.categoryId}, search: ${_this.search}, categories: ${_this.categories}, view: ${_this.view})';
 }
 
 
@@ -54,7 +55,7 @@ abstract mixin class $TransactionListStateCopyWith<$Res>  {
   factory $TransactionListStateCopyWith(TransactionListState value, $Res Function(TransactionListState) _then) = _$TransactionListStateCopyWithImpl;
 @useResult
 $Res call({
- TransactionType? type, int? categoryId, List<CategoryEntity> categories, TransactionListView view
+ TransactionType? type, int? categoryId, String search, List<CategoryEntity> categories, TransactionListView view
 });
 
 
@@ -71,11 +72,12 @@ class _$TransactionListStateCopyWithImpl<$Res>
 
 /// Create a copy of TransactionListState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? type = freezed,Object? categoryId = freezed,Object? categories = null,Object? view = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? type = freezed,Object? categoryId = freezed,Object? search = null,Object? categories = null,Object? view = null,}) {
   return _then(TransactionListState(
 type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as TransactionType?,categoryId: freezed == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
-as int?,categories: null == categories ? _self.categories : categories // ignore: cast_nullable_to_non_nullable
+as int?,search: null == search ? _self.search : search // ignore: cast_nullable_to_non_nullable
+as String,categories: null == categories ? _self.categories : categories // ignore: cast_nullable_to_non_nullable
 as List<CategoryEntity>,view: null == view ? _self.view : view // ignore: cast_nullable_to_non_nullable
 as TransactionListView,
   ));
@@ -171,10 +173,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TransactionType? type,  int? categoryId,  List<CategoryEntity> categories,  TransactionListView view)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TransactionType? type,  int? categoryId,  String search,  List<CategoryEntity> categories,  TransactionListView view)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TransactionListState() when $default != null:
-return $default(_that.type,_that.categoryId,_that.categories,_that.view);case _:
+return $default(_that.type,_that.categoryId,_that.search,_that.categories,_that.view);case _:
   return orElse();
 
 }
@@ -192,10 +194,10 @@ return $default(_that.type,_that.categoryId,_that.categories,_that.view);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TransactionType? type,  int? categoryId,  List<CategoryEntity> categories,  TransactionListView view)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TransactionType? type,  int? categoryId,  String search,  List<CategoryEntity> categories,  TransactionListView view)  $default,) {final _that = this;
 switch (_that) {
 case _TransactionListState():
-return $default(_that.type,_that.categoryId,_that.categories,_that.view);case _:
+return $default(_that.type,_that.categoryId,_that.search,_that.categories,_that.view);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -212,10 +214,10 @@ return $default(_that.type,_that.categoryId,_that.categories,_that.view);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TransactionType? type,  int? categoryId,  List<CategoryEntity> categories,  TransactionListView view)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TransactionType? type,  int? categoryId,  String search,  List<CategoryEntity> categories,  TransactionListView view)?  $default,) {final _that = this;
 switch (_that) {
 case _TransactionListState() when $default != null:
-return $default(_that.type,_that.categoryId,_that.categories,_that.view);case _:
+return $default(_that.type,_that.categoryId,_that.search,_that.categories,_that.view);case _:
   return null;
 
 }
@@ -227,13 +229,15 @@ return $default(_that.type,_that.categoryId,_that.categories,_that.view);case _:
 
 
 class _TransactionListState extends TransactionListState {
-  const _TransactionListState({this.type, this.categoryId,  List<CategoryEntity> categories = const [], this.view = const TransactionListView.loading()}): _categories = categories,super._();
+  const _TransactionListState({this.type, this.categoryId, this.search = '',  List<CategoryEntity> categories = const [], this.view = const TransactionListView.loading()}): _categories = categories,super._();
   
 
 /// Null shows both income and expenses.
 @override final  TransactionType? type;
 /// Null shows every category.
 @override final  int? categoryId;
+/// The search box text, as typed.
+@override@JsonKey() final  String search;
 /// All categories, archived included, for labels and filter choices.
  final  List<CategoryEntity> _categories;
 /// All categories, archived included, for labels and filter choices.
@@ -255,18 +259,18 @@ _$TransactionListStateCopyWith<_TransactionListState> get copyWith => __$Transac
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransactionListState&&(identical(other.type, type) || other.type == type)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&const DeepCollectionEquality().equals(other.categories, _categories)&&(identical(other.view, view) || other.view == view));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransactionListState&&(identical(other.type, type) || other.type == type)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.search, search) || other.search == search)&&const DeepCollectionEquality().equals(other.categories, _categories)&&(identical(other.view, view) || other.view == view));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,type,categoryId,const DeepCollectionEquality().hash(_categories),view);
+    return Object.hash(runtimeType,type,categoryId,search,const DeepCollectionEquality().hash(_categories),view);
 }
 
 @override
 String toString() {
-    return 'TransactionListState(type: $type, categoryId: $categoryId, categories: $categories, view: $view)';
+    return 'TransactionListState(type: $type, categoryId: $categoryId, search: $search, categories: $categories, view: $view)';
 }
 
 
@@ -277,7 +281,7 @@ abstract mixin class _$TransactionListStateCopyWith<$Res> implements $Transactio
   factory _$TransactionListStateCopyWith(_TransactionListState value, $Res Function(_TransactionListState) _then) = __$TransactionListStateCopyWithImpl;
 @override @useResult
 $Res call({
- TransactionType? type, int? categoryId, List<CategoryEntity> categories, TransactionListView view
+ TransactionType? type, int? categoryId, String search, List<CategoryEntity> categories, TransactionListView view
 });
 
 
@@ -294,11 +298,12 @@ class __$TransactionListStateCopyWithImpl<$Res>
 
 /// Create a copy of TransactionListState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? type = freezed,Object? categoryId = freezed,Object? categories = null,Object? view = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? type = freezed,Object? categoryId = freezed,Object? search = null,Object? categories = null,Object? view = null,}) {
   return _then(_TransactionListState(
 type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as TransactionType?,categoryId: freezed == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
-as int?,categories: null == categories ? _self._categories : categories // ignore: cast_nullable_to_non_nullable
+as int?,search: null == search ? _self.search : search // ignore: cast_nullable_to_non_nullable
+as String,categories: null == categories ? _self._categories : categories // ignore: cast_nullable_to_non_nullable
 as List<CategoryEntity>,view: null == view ? _self.view : view // ignore: cast_nullable_to_non_nullable
 as TransactionListView,
   ));
@@ -744,7 +749,7 @@ as String,
 /// @nodoc
 mixin _$TransactionDay {
 
- DateTime get day; List<TransactionListItem> get items;
+ DateTime get day; List<CategorizedTransaction> get items;
 /// Create a copy of TransactionDay
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -780,7 +785,7 @@ abstract mixin class $TransactionDayCopyWith<$Res>  {
   factory $TransactionDayCopyWith(TransactionDay value, $Res Function(TransactionDay) _then) = _$TransactionDayCopyWithImpl;
 @useResult
 $Res call({
- DateTime day, List<TransactionListItem> items
+ DateTime day, List<CategorizedTransaction> items
 });
 
 
@@ -801,7 +806,7 @@ class _$TransactionDayCopyWithImpl<$Res>
   return _then(TransactionDay(
 day: null == day ? _self.day : day // ignore: cast_nullable_to_non_nullable
 as DateTime,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
-as List<TransactionListItem>,
+as List<CategorizedTransaction>,
   ));
 }
 
@@ -886,7 +891,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime day,  List<TransactionListItem> items)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime day,  List<CategorizedTransaction> items)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TransactionDay() when $default != null:
 return $default(_that.day,_that.items);case _:
@@ -907,7 +912,7 @@ return $default(_that.day,_that.items);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime day,  List<TransactionListItem> items)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime day,  List<CategorizedTransaction> items)  $default,) {final _that = this;
 switch (_that) {
 case _TransactionDay():
 return $default(_that.day,_that.items);case _:
@@ -927,7 +932,7 @@ return $default(_that.day,_that.items);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime day,  List<TransactionListItem> items)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime day,  List<CategorizedTransaction> items)?  $default,) {final _that = this;
 switch (_that) {
 case _TransactionDay() when $default != null:
 return $default(_that.day,_that.items);case _:
@@ -942,12 +947,12 @@ return $default(_that.day,_that.items);case _:
 
 
 class _TransactionDay implements TransactionDay {
-  const _TransactionDay({required this.day, required  List<TransactionListItem> items}): _items = items;
+  const _TransactionDay({required this.day, required  List<CategorizedTransaction> items}): _items = items;
   
 
 @override final  DateTime day;
- final  List<TransactionListItem> _items;
-@override List<TransactionListItem> get items {
+ final  List<CategorizedTransaction> _items;
+@override List<CategorizedTransaction> get items {
   if (_items is EqualUnmodifiableListView) return _items;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_items);
@@ -986,7 +991,7 @@ abstract mixin class _$TransactionDayCopyWith<$Res> implements $TransactionDayCo
   factory _$TransactionDayCopyWith(_TransactionDay value, $Res Function(_TransactionDay) _then) = __$TransactionDayCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime day, List<TransactionListItem> items
+ DateTime day, List<CategorizedTransaction> items
 });
 
 
@@ -1007,320 +1012,11 @@ class __$TransactionDayCopyWithImpl<$Res>
   return _then(_TransactionDay(
 day: null == day ? _self.day : day // ignore: cast_nullable_to_non_nullable
 as DateTime,items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
-as List<TransactionListItem>,
+as List<CategorizedTransaction>,
   ));
 }
 
 
-}
-
-/// @nodoc
-mixin _$TransactionListItem {
-
- TransactionEntity get transaction; CategoryEntity? get category;
-/// Create a copy of TransactionListItem
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$TransactionListItemCopyWith<TransactionListItem> get copyWith => _$TransactionListItemCopyWithImpl<TransactionListItem>(this as TransactionListItem, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  final _this = this as TransactionListItem;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransactionListItem&&(identical(other.transaction, _this.transaction) || other.transaction == _this.transaction)&&(identical(other.category, _this.category) || other.category == _this.category));
-}
-
-
-@override
-int get hashCode {
-  final _this = this as TransactionListItem;
-  return Object.hash(runtimeType,_this.transaction,_this.category);
-}
-
-@override
-String toString() {
-  final _this = this as TransactionListItem;
-  return 'TransactionListItem(transaction: ${_this.transaction}, category: ${_this.category})';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $TransactionListItemCopyWith<$Res>  {
-  factory $TransactionListItemCopyWith(TransactionListItem value, $Res Function(TransactionListItem) _then) = _$TransactionListItemCopyWithImpl;
-@useResult
-$Res call({
- TransactionEntity transaction, CategoryEntity? category
-});
-
-
-$TransactionEntityCopyWith<$Res> get transaction;$CategoryEntityCopyWith<$Res>? get category;
-
-}
-/// @nodoc
-class _$TransactionListItemCopyWithImpl<$Res>
-    implements $TransactionListItemCopyWith<$Res> {
-  _$TransactionListItemCopyWithImpl(this._self, this._then);
-
-  final TransactionListItem _self;
-  final $Res Function(TransactionListItem) _then;
-
-/// Create a copy of TransactionListItem
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? transaction = null,Object? category = freezed,}) {
-  return _then(TransactionListItem(
-transaction: null == transaction ? _self.transaction : transaction // ignore: cast_nullable_to_non_nullable
-as TransactionEntity,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
-as CategoryEntity?,
-  ));
-}
-/// Create a copy of TransactionListItem
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$TransactionEntityCopyWith<$Res> get transaction {
-  
-  return $TransactionEntityCopyWith<$Res>(_self.transaction, (value) {
-    return _then(_self.copyWith(transaction: value));
-  });
-}/// Create a copy of TransactionListItem
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$CategoryEntityCopyWith<$Res>? get category {
-    if (_self.category == null) {
-    return null;
-  }
-
-  return $CategoryEntityCopyWith<$Res>(_self.category!, (value) {
-    return _then(_self.copyWith(category: value));
-  });
-}
-}
-
-
-/// Adds pattern-matching-related methods to [TransactionListItem].
-extension TransactionListItemPatterns on TransactionListItem {
-/// A variant of `map` that fallback to returning `orElse`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TransactionListItem value)?  $default,{required TResult orElse(),}){
-final _that = this;
-switch (_that) {
-case _TransactionListItem() when $default != null:
-return $default(_that);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// Callbacks receives the raw object, upcasted.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case final Subclass2 value:
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TransactionListItem value)  $default,){
-final _that = this;
-switch (_that) {
-case _TransactionListItem():
-return $default(_that);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `map` that fallback to returning `null`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TransactionListItem value)?  $default,){
-final _that = this;
-switch (_that) {
-case _TransactionListItem() when $default != null:
-return $default(_that);case _:
-  return null;
-
-}
-}
-/// A variant of `when` that fallback to an `orElse` callback.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TransactionEntity transaction,  CategoryEntity? category)?  $default,{required TResult orElse(),}) {final _that = this;
-switch (_that) {
-case _TransactionListItem() when $default != null:
-return $default(_that.transaction,_that.category);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// As opposed to `map`, this offers destructuring.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case Subclass2(:final field2):
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TransactionEntity transaction,  CategoryEntity? category)  $default,) {final _that = this;
-switch (_that) {
-case _TransactionListItem():
-return $default(_that.transaction,_that.category);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `when` that fallback to returning `null`
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TransactionEntity transaction,  CategoryEntity? category)?  $default,) {final _that = this;
-switch (_that) {
-case _TransactionListItem() when $default != null:
-return $default(_that.transaction,_that.category);case _:
-  return null;
-
-}
-}
-
-}
-
-/// @nodoc
-
-
-class _TransactionListItem implements TransactionListItem {
-  const _TransactionListItem({required this.transaction, required this.category});
-  
-
-@override final  TransactionEntity transaction;
-@override final  CategoryEntity? category;
-
-/// Create a copy of TransactionListItem
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$TransactionListItemCopyWith<_TransactionListItem> get copyWith => __$TransactionListItemCopyWithImpl<_TransactionListItem>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransactionListItem&&(identical(other.transaction, transaction) || other.transaction == transaction)&&(identical(other.category, category) || other.category == category));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,transaction,category);
-}
-
-@override
-String toString() {
-    return 'TransactionListItem(transaction: $transaction, category: $category)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$TransactionListItemCopyWith<$Res> implements $TransactionListItemCopyWith<$Res> {
-  factory _$TransactionListItemCopyWith(_TransactionListItem value, $Res Function(_TransactionListItem) _then) = __$TransactionListItemCopyWithImpl;
-@override @useResult
-$Res call({
- TransactionEntity transaction, CategoryEntity? category
-});
-
-
-@override $TransactionEntityCopyWith<$Res> get transaction;@override $CategoryEntityCopyWith<$Res>? get category;
-
-}
-/// @nodoc
-class __$TransactionListItemCopyWithImpl<$Res>
-    implements _$TransactionListItemCopyWith<$Res> {
-  __$TransactionListItemCopyWithImpl(this._self, this._then);
-
-  final _TransactionListItem _self;
-  final $Res Function(_TransactionListItem) _then;
-
-/// Create a copy of TransactionListItem
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? transaction = null,Object? category = freezed,}) {
-  return _then(_TransactionListItem(
-transaction: null == transaction ? _self.transaction : transaction // ignore: cast_nullable_to_non_nullable
-as TransactionEntity,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
-as CategoryEntity?,
-  ));
-}
-
-/// Create a copy of TransactionListItem
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$TransactionEntityCopyWith<$Res> get transaction {
-  
-  return $TransactionEntityCopyWith<$Res>(_self.transaction, (value) {
-    return _then(_self.copyWith(transaction: value));
-  });
-}/// Create a copy of TransactionListItem
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$CategoryEntityCopyWith<$Res>? get category {
-    if (_self.category == null) {
-    return null;
-  }
-
-  return $CategoryEntityCopyWith<$Res>(_self.category!, (value) {
-    return _then(_self.copyWith(category: value));
-  });
-}
 }
 
 // dart format on

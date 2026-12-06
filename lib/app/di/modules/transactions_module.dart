@@ -6,6 +6,7 @@ import '../../../features/transactions/domain/repositories/transaction_repositor
 import '../../../features/transactions/domain/usecases/save_transaction.dart';
 import '../../../features/transactions/domain/validation/transaction_rules.dart';
 import '../../../features/transactions/domain/validation/transaction_validator.dart';
+import '../../../features/transactions/presentation/cubit/transaction_details_cubit.dart';
 import '../../../features/transactions/presentation/cubit/transaction_form_cubit.dart';
 import '../../../features/transactions/presentation/cubit/transaction_list_cubit.dart';
 
@@ -42,5 +43,6 @@ abstract final class TransactionsModule {
   /// Step 5: cubits are factories, a fresh one per screen.
   static void registerPresentation(GetIt sl) => sl
     ..registerFactory(() => TransactionListCubit(sl(), sl(), sl()))
-    ..registerFactory(() => TransactionFormCubit(sl(), sl(), sl(), sl()));
+    ..registerFactory(() => TransactionFormCubit(sl(), sl(), sl(), sl()))
+    ..registerFactory(() => TransactionDetailsCubit(sl(), sl(), sl()));
 }

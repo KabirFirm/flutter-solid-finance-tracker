@@ -11,6 +11,7 @@ import '../../../../core/presentation/widgets/month_switcher.dart';
 import '../cubit/dashboard_cubit.dart';
 import '../cubit/dashboard_state.dart';
 import '../widgets/metric_tiles.dart';
+import '../widgets/recent_transactions.dart';
 import '../widgets/spending_pie_chart.dart';
 import '../widgets/summary_cards.dart';
 import '../widgets/trend_bar_chart.dart';
@@ -55,6 +56,7 @@ class DashboardPage extends StatelessWidget {
                 SummaryCards(totals: report.totals),
                 MetricTiles(metrics: report.metrics),
                 SpendingPieChart(spending: report.expensesByCategory),
+                RecentTransactions(items: report.recent),
                 TrendBarChart(trend: trend),
               ],
             ),

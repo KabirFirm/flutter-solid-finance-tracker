@@ -161,6 +161,33 @@ void transactionRepositoryContract({
       );
     });
 
+    test('by search text in the title or description, any case', () async {
+      final rent = await repository.save(aTransaction(title: 'Monthly RENT'));
+      final note = await repository.save(
+        aTransaction(title: 'Transfer', description: 'rent for March'),
+      );
+
+      expect(
+        await idsFor(TransactionFilter.month(march2026, search: '  rent ')),
+        [note, rent],
+      );
+      expect(
+        await idsFor(TransactionFilter.month(march2026, search: 'nothing')),
+        isEmpty,
+      );
+    });
+
+    test('search combines with the other filters', () async {
+      await repository.save(aTransaction(title: 'Rent', categoryId: 3));
+
+      expect(
+        await idsFor(
+          TransactionFilter.month(march2026, search: 'rent', categoryId: 1),
+        ),
+        isEmpty,
+      );
+    });
+
     test('a category with no transactions gives an empty list', () async {
       expect(
         await idsFor(TransactionFilter.month(march2026, categoryId: 42)),

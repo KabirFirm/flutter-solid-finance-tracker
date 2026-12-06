@@ -293,7 +293,8 @@ One cubit per screen, each with one job:
 
 | Cubit | Job | Depends on |
 |---|---|---|
-| `TransactionListCubit` | the month's transactions, filtered by type and category, grouped by day; delete and undo | `TransactionReader`, `TransactionWriter`, `CategoryReader` |
+| `TransactionListCubit` | the month's transactions, searched and filtered by type and category, grouped by day; delete and undo | `TransactionReader`, `TransactionWriter`, `CategoryReader` |
+| `TransactionDetailsCubit` | one transaction, read-only; delete and undo | `TransactionReader`, `TransactionWriter`, `CategoryReader` |
 | `TransactionFormCubit` | create and edit one transaction | `SaveTransaction`, `TransactionReader`, `CategoryReader`, `Clock` |
 | `CategoriesCubit` | list, add, rename, delete categories | `CategoryRepository`, `DeleteCategory` |
 | `BudgetsCubit` | the month's budgets: set, remove, copy from last month | `WatchBudgetProgress`, `SetBudget`, `CopyBudgetsFromPreviousMonth`, `BudgetRepository`, `CategoryReader` |
@@ -335,6 +336,33 @@ generic one, so internal error text never reaches the screen.
 * The transaction list watches categories once and replaces only the
   transaction query when the month or a filter changes; a filter equal to
   the active one starts no new query.
+
+## Screens
+
+| Screen | Shows | Bloc widgets |
+|---|---|---|
+| Overview | balance, income and expense cards; report metrics; spending pie chart (fl_chart); recent transactions; 6-month trend | `BlocBuilder` for the report, `BlocListener` for the month switcher |
+| Transactions | search, type chips, category menu, day-grouped list with signed and coloured amounts, month totals | `BlocBuilder`; the search box uses a `BlocListener` to empty itself when filters are cleared |
+| Transaction details | amount, type, category, date, description, added/edited times; Edit and Delete | `BlocConsumer`: the listener closes the screen and offers Undo once deleted |
+| Add / edit transaction | title, amount, income/expense, category, date, description, inline validation | `BlocConsumer`: the listener closes the form once saved |
+| Budgets | per-category limits for the month, progress bar, amount left, over-budget warning | `BlocBuilder` |
+| Categories | defaults (marked) and custom categories, grouped by type | `BlocBuilder` |
+
+Pages only render state and forward taps to their cubit. Grouping by day,
+joining categories, totals and the empty/filtered decision all happen in
+cubits or the domain, never in `build`. Search is part of the domain
+`TransactionFilter`, so the Isar query and the in-memory fake must agree on
+it; the shared contract suite checks that.
+
+Search re-queries on every keystroke without a debounce. A month of
+personal transactions is a small indexed query, and the previous
+subscription is cancelled first, so late results never overwrite newer
+ones.
+
+**Responsive layout.** Screens use scrolling lists and `Expanded`/`Wrap`
+instead of fixed widths. `test/app/app_flow_test.dart` opens every screen
+on a 320×568 phone with 1.5× text and on a 430×932 phone, and a layout
+overflow fails the test (it already caught one in the budget card).
 
 ## SOLID, class by class
 

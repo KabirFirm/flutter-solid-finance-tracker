@@ -2,7 +2,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../../core/domain/transaction_type.dart';
 import '../../../categories/domain/entities/category_entity.dart';
-import '../../domain/entities/transaction_entity.dart';
+import '../../domain/entities/categorized_transaction.dart';
+import '../../domain/entities/transaction_filter.dart';
 import '../../domain/entities/transaction_totals.dart';
 
 part 'transaction_list_state.freezed.dart';
@@ -20,12 +21,18 @@ abstract class TransactionListState with _$TransactionListState {
     /// Null shows every category.
     int? categoryId,
 
+    /// The search box text, as typed.
+    @Default('') String search,
+
     /// All categories, archived included, for labels and filter choices.
     @Default([]) List<CategoryEntity> categories,
     @Default(TransactionListView.loading()) TransactionListView view,
   }) = _TransactionListState;
 
-  bool get hasActiveFilter => type != null || categoryId != null;
+  bool get hasActiveFilter =>
+      type != null ||
+      categoryId != null ||
+      TransactionFilter.normalizeSearch(search) != null;
 
   /// Active categories that make sense for the current type filter.
   List<CategoryEntity> get filterableCategories => categories
@@ -38,7 +45,7 @@ sealed class TransactionListView with _$TransactionListView {
   const factory TransactionListView.loading() = TransactionListLoading;
 
   /// Nothing matches. [filtered] tells "no transactions this month" apart
-  /// from "none match the filters".
+  /// from "none match the filters or search".
   const factory TransactionListView.empty({required bool filtered}) =
       TransactionListEmpty;
 
@@ -56,15 +63,6 @@ sealed class TransactionListView with _$TransactionListView {
 abstract class TransactionDay with _$TransactionDay {
   const factory TransactionDay({
     required DateTime day,
-    required List<TransactionListItem> items,
+    required List<CategorizedTransaction> items,
   }) = _TransactionDay;
-}
-
-/// A transaction with the category it is filed under.
-@freezed
-abstract class TransactionListItem with _$TransactionListItem {
-  const factory TransactionListItem({
-    required TransactionEntity transaction,
-    required CategoryEntity? category,
-  }) = _TransactionListItem;
 }

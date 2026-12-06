@@ -41,13 +41,16 @@ class BudgetCard extends StatelessWidget {
                     child: Text(
                       progress.category.name,
                       style: theme.textTheme.titleMedium,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Text(
-                    '${formatter.format(progress.spent)} / '
-                    '${formatter.format(progress.limit)}',
-                    style: theme.textTheme.bodyMedium,
-                  ),
+                  if (over)
+                    Icon(
+                      Icons.warning_amber_rounded,
+                      color: colors.expense,
+                      semanticLabel: 'Budget exceeded',
+                    ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -58,13 +61,26 @@ class BudgetCard extends StatelessWidget {
                 color: over ? colors.expense : colors.primary,
               ),
               const SizedBox(height: 8),
-              Text(
-                over
-                    ? '${formatter.format(-remaining)} over budget'
-                    : '${formatter.format(remaining)} left',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: over ? colors.expense : colors.onSurfaceVariant,
-                ),
+              // Wraps onto two lines on narrow screens or with large text.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 12,
+                children: [
+                  Text(
+                    '${formatter.format(progress.spent)} of '
+                    '${formatter.format(progress.limit)}',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  Text(
+                    over
+                        ? '${formatter.format(-remaining)} over budget'
+                        : '${formatter.format(remaining)} left',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: over ? colors.expense : colors.onSurfaceVariant,
+                      fontWeight: over ? FontWeight.w600 : null,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

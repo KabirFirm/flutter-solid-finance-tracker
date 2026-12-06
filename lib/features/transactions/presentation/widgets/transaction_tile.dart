@@ -4,12 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/presentation/finance_colors.dart';
 import '../../../../core/presentation/money_formatter.dart';
 import '../../../../core/presentation/widgets/category_avatar.dart';
-import '../cubit/transaction_list_state.dart';
+import '../../domain/entities/categorized_transaction.dart';
 
 class TransactionTile extends StatelessWidget {
   const TransactionTile({super.key, required this.item, this.onTap});
 
-  final TransactionListItem item;
+  final CategorizedTransaction item;
   final VoidCallback? onTap;
 
   @override

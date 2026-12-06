@@ -11,10 +11,12 @@ import '../../../../core/presentation/selected_month_cubit.dart';
 import '../../../../core/presentation/widgets/empty_state.dart';
 import '../../../../core/presentation/widgets/failure_view.dart';
 import '../../../../core/presentation/widgets/month_switcher.dart';
+import '../../domain/entities/categorized_transaction.dart';
 import '../../domain/entities/transaction_totals.dart';
 import '../cubit/transaction_list_cubit.dart';
 import '../cubit/transaction_list_state.dart';
 import '../widgets/transaction_filter_bar.dart';
+import '../widgets/transaction_search_field.dart';
 import '../widgets/transaction_tile.dart';
 
 class TransactionsPage extends StatelessWidget {
@@ -39,6 +41,7 @@ class TransactionsPage extends StatelessWidget {
         body: BlocBuilder<TransactionListCubit, TransactionListState>(
           builder: (context, state) => Column(
             children: [
+              const TransactionSearchField(),
               TransactionFilterBar(state: state),
               Expanded(
                 child: switch (state.view) {
@@ -50,8 +53,8 @@ class TransactionsPage extends StatelessWidget {
                   ),
                   TransactionListEmpty(filtered: true) => EmptyState(
                     icon: Icons.filter_alt_off_outlined,
-                    title: 'Nothing matches these filters',
-                    message: 'Try another type or category.',
+                    title: 'Nothing matches',
+                    message: 'Try another search, type or category.',
                     action: TextButton(
                       onPressed: context
                           .read<TransactionListCubit>()
@@ -113,7 +116,7 @@ class _List extends StatelessWidget {
               child: TransactionTile(
                 item: item,
                 onTap: () => context.push(
-                  AppRoutes.editTransaction(item.transaction.id!),
+                  AppRoutes.transactionDetails(item.transaction.id!),
                 ),
               ),
             ),
@@ -122,7 +125,10 @@ class _List extends StatelessWidget {
     );
   }
 
-  Future<void> _delete(BuildContext context, TransactionListItem item) async {
+  Future<void> _delete(
+    BuildContext context,
+    CategorizedTransaction item,
+  ) async {
     final cubit = context.read<TransactionListCubit>();
     final messenger = ScaffoldMessenger.of(context);
     final error = await cubit.delete(item.transaction);

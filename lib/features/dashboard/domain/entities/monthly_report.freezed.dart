@@ -17,7 +17,9 @@ mixin _$MonthlyReport {
 
  YearMonth get month; TransactionTotals get totals;/// Largest first.
  List<CategoryExpense> get expensesByCategory;/// One result per registered metric, in registration order.
- List<MetricResult> get metrics;
+ List<MetricResult> get metrics;/// The month's latest transactions, newest first, at most
+/// `WatchMonthlyReport.recentCount`.
+ List<CategorizedTransaction> get recent;
 /// Create a copy of MonthlyReport
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,20 +31,20 @@ $MonthlyReportCopyWith<MonthlyReport> get copyWith => _$MonthlyReportCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as MonthlyReport;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MonthlyReport&&(identical(other.month, _this.month) || other.month == _this.month)&&(identical(other.totals, _this.totals) || other.totals == _this.totals)&&const DeepCollectionEquality().equals(other.expensesByCategory, _this.expensesByCategory)&&const DeepCollectionEquality().equals(other.metrics, _this.metrics));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MonthlyReport&&(identical(other.month, _this.month) || other.month == _this.month)&&(identical(other.totals, _this.totals) || other.totals == _this.totals)&&const DeepCollectionEquality().equals(other.expensesByCategory, _this.expensesByCategory)&&const DeepCollectionEquality().equals(other.metrics, _this.metrics)&&const DeepCollectionEquality().equals(other.recent, _this.recent));
 }
 
 
 @override
 int get hashCode {
   final _this = this as MonthlyReport;
-  return Object.hash(runtimeType,_this.month,_this.totals,const DeepCollectionEquality().hash(_this.expensesByCategory),const DeepCollectionEquality().hash(_this.metrics));
+  return Object.hash(runtimeType,_this.month,_this.totals,const DeepCollectionEquality().hash(_this.expensesByCategory),const DeepCollectionEquality().hash(_this.metrics),const DeepCollectionEquality().hash(_this.recent));
 }
 
 @override
 String toString() {
   final _this = this as MonthlyReport;
-  return 'MonthlyReport(month: ${_this.month}, totals: ${_this.totals}, expensesByCategory: ${_this.expensesByCategory}, metrics: ${_this.metrics})';
+  return 'MonthlyReport(month: ${_this.month}, totals: ${_this.totals}, expensesByCategory: ${_this.expensesByCategory}, metrics: ${_this.metrics}, recent: ${_this.recent})';
 }
 
 
@@ -53,7 +55,7 @@ abstract mixin class $MonthlyReportCopyWith<$Res>  {
   factory $MonthlyReportCopyWith(MonthlyReport value, $Res Function(MonthlyReport) _then) = _$MonthlyReportCopyWithImpl;
 @useResult
 $Res call({
- YearMonth month, TransactionTotals totals, List<CategoryExpense> expensesByCategory, List<MetricResult> metrics
+ YearMonth month, TransactionTotals totals, List<CategoryExpense> expensesByCategory, List<MetricResult> metrics, List<CategorizedTransaction> recent
 });
 
 
@@ -70,13 +72,14 @@ class _$MonthlyReportCopyWithImpl<$Res>
 
 /// Create a copy of MonthlyReport
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? month = null,Object? totals = null,Object? expensesByCategory = null,Object? metrics = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? month = null,Object? totals = null,Object? expensesByCategory = null,Object? metrics = null,Object? recent = null,}) {
   return _then(MonthlyReport(
 month: null == month ? _self.month : month // ignore: cast_nullable_to_non_nullable
 as YearMonth,totals: null == totals ? _self.totals : totals // ignore: cast_nullable_to_non_nullable
 as TransactionTotals,expensesByCategory: null == expensesByCategory ? _self.expensesByCategory : expensesByCategory // ignore: cast_nullable_to_non_nullable
 as List<CategoryExpense>,metrics: null == metrics ? _self.metrics : metrics // ignore: cast_nullable_to_non_nullable
-as List<MetricResult>,
+as List<MetricResult>,recent: null == recent ? _self.recent : recent // ignore: cast_nullable_to_non_nullable
+as List<CategorizedTransaction>,
   ));
 }
 /// Create a copy of MonthlyReport
@@ -179,10 +182,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( YearMonth month,  TransactionTotals totals,  List<CategoryExpense> expensesByCategory,  List<MetricResult> metrics)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( YearMonth month,  TransactionTotals totals,  List<CategoryExpense> expensesByCategory,  List<MetricResult> metrics,  List<CategorizedTransaction> recent)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MonthlyReport() when $default != null:
-return $default(_that.month,_that.totals,_that.expensesByCategory,_that.metrics);case _:
+return $default(_that.month,_that.totals,_that.expensesByCategory,_that.metrics,_that.recent);case _:
   return orElse();
 
 }
@@ -200,10 +203,10 @@ return $default(_that.month,_that.totals,_that.expensesByCategory,_that.metrics)
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( YearMonth month,  TransactionTotals totals,  List<CategoryExpense> expensesByCategory,  List<MetricResult> metrics)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( YearMonth month,  TransactionTotals totals,  List<CategoryExpense> expensesByCategory,  List<MetricResult> metrics,  List<CategorizedTransaction> recent)  $default,) {final _that = this;
 switch (_that) {
 case _MonthlyReport():
-return $default(_that.month,_that.totals,_that.expensesByCategory,_that.metrics);case _:
+return $default(_that.month,_that.totals,_that.expensesByCategory,_that.metrics,_that.recent);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -220,10 +223,10 @@ return $default(_that.month,_that.totals,_that.expensesByCategory,_that.metrics)
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( YearMonth month,  TransactionTotals totals,  List<CategoryExpense> expensesByCategory,  List<MetricResult> metrics)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( YearMonth month,  TransactionTotals totals,  List<CategoryExpense> expensesByCategory,  List<MetricResult> metrics,  List<CategorizedTransaction> recent)?  $default,) {final _that = this;
 switch (_that) {
 case _MonthlyReport() when $default != null:
-return $default(_that.month,_that.totals,_that.expensesByCategory,_that.metrics);case _:
+return $default(_that.month,_that.totals,_that.expensesByCategory,_that.metrics,_that.recent);case _:
   return null;
 
 }
@@ -235,7 +238,7 @@ return $default(_that.month,_that.totals,_that.expensesByCategory,_that.metrics)
 
 
 class _MonthlyReport implements MonthlyReport {
-  const _MonthlyReport({required this.month, required this.totals, required  List<CategoryExpense> expensesByCategory, required  List<MetricResult> metrics}): _expensesByCategory = expensesByCategory,_metrics = metrics;
+  const _MonthlyReport({required this.month, required this.totals, required  List<CategoryExpense> expensesByCategory, required  List<MetricResult> metrics,  List<CategorizedTransaction> recent = const []}): _expensesByCategory = expensesByCategory,_metrics = metrics,_recent = recent;
   
 
 @override final  YearMonth month;
@@ -258,6 +261,17 @@ class _MonthlyReport implements MonthlyReport {
   return EqualUnmodifiableListView(_metrics);
 }
 
+/// The month's latest transactions, newest first, at most
+/// `WatchMonthlyReport.recentCount`.
+ final  List<CategorizedTransaction> _recent;
+/// The month's latest transactions, newest first, at most
+/// `WatchMonthlyReport.recentCount`.
+@override@JsonKey() List<CategorizedTransaction> get recent {
+  if (_recent is EqualUnmodifiableListView) return _recent;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_recent);
+}
+
 
 /// Create a copy of MonthlyReport
 /// with the given fields replaced by the non-null parameter values.
@@ -269,18 +283,18 @@ _$MonthlyReportCopyWith<_MonthlyReport> get copyWith => __$MonthlyReportCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MonthlyReport&&(identical(other.month, month) || other.month == month)&&(identical(other.totals, totals) || other.totals == totals)&&const DeepCollectionEquality().equals(other.expensesByCategory, _expensesByCategory)&&const DeepCollectionEquality().equals(other.metrics, _metrics));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MonthlyReport&&(identical(other.month, month) || other.month == month)&&(identical(other.totals, totals) || other.totals == totals)&&const DeepCollectionEquality().equals(other.expensesByCategory, _expensesByCategory)&&const DeepCollectionEquality().equals(other.metrics, _metrics)&&const DeepCollectionEquality().equals(other.recent, _recent));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,month,totals,const DeepCollectionEquality().hash(_expensesByCategory),const DeepCollectionEquality().hash(_metrics));
+    return Object.hash(runtimeType,month,totals,const DeepCollectionEquality().hash(_expensesByCategory),const DeepCollectionEquality().hash(_metrics),const DeepCollectionEquality().hash(_recent));
 }
 
 @override
 String toString() {
-    return 'MonthlyReport(month: $month, totals: $totals, expensesByCategory: $expensesByCategory, metrics: $metrics)';
+    return 'MonthlyReport(month: $month, totals: $totals, expensesByCategory: $expensesByCategory, metrics: $metrics, recent: $recent)';
 }
 
 
@@ -291,7 +305,7 @@ abstract mixin class _$MonthlyReportCopyWith<$Res> implements $MonthlyReportCopy
   factory _$MonthlyReportCopyWith(_MonthlyReport value, $Res Function(_MonthlyReport) _then) = __$MonthlyReportCopyWithImpl;
 @override @useResult
 $Res call({
- YearMonth month, TransactionTotals totals, List<CategoryExpense> expensesByCategory, List<MetricResult> metrics
+ YearMonth month, TransactionTotals totals, List<CategoryExpense> expensesByCategory, List<MetricResult> metrics, List<CategorizedTransaction> recent
 });
 
 
@@ -308,13 +322,14 @@ class __$MonthlyReportCopyWithImpl<$Res>
 
 /// Create a copy of MonthlyReport
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? month = null,Object? totals = null,Object? expensesByCategory = null,Object? metrics = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? month = null,Object? totals = null,Object? expensesByCategory = null,Object? metrics = null,Object? recent = null,}) {
   return _then(_MonthlyReport(
 month: null == month ? _self.month : month // ignore: cast_nullable_to_non_nullable
 as YearMonth,totals: null == totals ? _self.totals : totals // ignore: cast_nullable_to_non_nullable
 as TransactionTotals,expensesByCategory: null == expensesByCategory ? _self._expensesByCategory : expensesByCategory // ignore: cast_nullable_to_non_nullable
 as List<CategoryExpense>,metrics: null == metrics ? _self._metrics : metrics // ignore: cast_nullable_to_non_nullable
-as List<MetricResult>,
+as List<MetricResult>,recent: null == recent ? _self._recent : recent // ignore: cast_nullable_to_non_nullable
+as List<CategorizedTransaction>,
   ));
 }
 

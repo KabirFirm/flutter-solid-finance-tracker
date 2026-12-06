@@ -10,7 +10,8 @@ Isar.
 ## Features
 
 * **Transactions:** add, edit and delete income or expenses, grouped by day;
-  swipe to delete with Undo.
+  search by title or description; filter by month, type and category; a
+  details screen; swipe to delete with Undo.
 * **Categories:** default categories are created on first run, and you can add
   your own. A category still in use is archived instead of deleted, so history
   stays intact.
@@ -18,7 +19,9 @@ Isar.
   bar, an over-budget warning and "copy last month's budgets".
 * **Overview:** month totals; savings rate, average daily spending and budgets
   over limit; a spending-by-category pie chart; and a 6-month income vs
-  expenses bar chart.
+  expenses bar chart; and the month's latest transactions.
+* Material 3 with light and dark themes, checked on small and large phones
+  and with large text.
 
 ## Getting started
 
@@ -63,7 +66,7 @@ GetIt, and a test enforces it. The full design, including trade-offs, is in
 
 ## Testing
 
-317 tests:
+370 tests:
 
 * unit tests for value objects, validation, calculators, report metrics and use cases;
 * `bloc_test` cubit tests: loading, empty, loaded, failure (injected with
@@ -71,9 +74,11 @@ GetIt, and a test enforces it. The full design, including trade-offs, is in
 * repository contract suites (CRUD, filtering, empty results) run against
   **real Isar** and the fakes;
 * mapper tests, and error-handling tests on a closed database;
-* widget tests with `MockCubit`;
-* an end-to-end flow (add an expense, see it on the list and the overview)
-  through the real router and DI;
+* widget tests with `MockCubit` for every screen's loading, empty, error and
+  loaded states;
+* end-to-end flows through the real router and DI: add an expense; search,
+  open details, delete and undo; an exceeded budget; and every screen laid
+  out on a 320 px phone with 1.5× text, where an overflow fails the test;
 * dependency-injection tests: every registration resolves, lifetimes are
   right, test doubles can replace storage and services, and the real app
   starts on a real database;

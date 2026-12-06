@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../../core/domain/year_month.dart';
+import '../../../transactions/domain/entities/categorized_transaction.dart';
 import '../../../transactions/domain/entities/category_expense.dart';
 import '../../../transactions/domain/entities/transaction_totals.dart';
 import 'metric_value.dart';
@@ -19,6 +20,10 @@ abstract class MonthlyReport with _$MonthlyReport {
 
     /// One result per registered metric, in registration order.
     required List<MetricResult> metrics,
+
+    /// The month's latest transactions, newest first, at most
+    /// `WatchMonthlyReport.recentCount`.
+    @Default([]) List<CategorizedTransaction> recent,
   }) = _MonthlyReport;
 }
 

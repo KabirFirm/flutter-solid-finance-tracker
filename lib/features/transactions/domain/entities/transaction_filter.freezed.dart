@@ -18,7 +18,9 @@ mixin _$TransactionFilter {
 /// Start inclusive, end exclusive, on `transactionDate`.
  DateRange get range;/// Null means both income and expenses.
  TransactionType? get type;/// Null means every category.
- int? get categoryId;
+ int? get categoryId;/// Case-insensitive text looked for in the title and description.
+/// Null means no search. Use [normalizeSearch] to build it from input.
+ String? get search;
 /// Create a copy of TransactionFilter
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +32,20 @@ $TransactionFilterCopyWith<TransactionFilter> get copyWith => _$TransactionFilte
 @override
 bool operator ==(Object other) {
   final _this = this as TransactionFilter;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransactionFilter&&(identical(other.range, _this.range) || other.range == _this.range)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransactionFilter&&(identical(other.range, _this.range) || other.range == _this.range)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&(identical(other.search, _this.search) || other.search == _this.search));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TransactionFilter;
-  return Object.hash(runtimeType,_this.range,_this.type,_this.categoryId);
+  return Object.hash(runtimeType,_this.range,_this.type,_this.categoryId,_this.search);
 }
 
 @override
 String toString() {
   final _this = this as TransactionFilter;
-  return 'TransactionFilter(range: ${_this.range}, type: ${_this.type}, categoryId: ${_this.categoryId})';
+  return 'TransactionFilter(range: ${_this.range}, type: ${_this.type}, categoryId: ${_this.categoryId}, search: ${_this.search})';
 }
 
 
@@ -54,7 +56,7 @@ abstract mixin class $TransactionFilterCopyWith<$Res>  {
   factory $TransactionFilterCopyWith(TransactionFilter value, $Res Function(TransactionFilter) _then) = _$TransactionFilterCopyWithImpl;
 @useResult
 $Res call({
- DateRange range, TransactionType? type, int? categoryId
+ DateRange range, TransactionType? type, int? categoryId, String? search
 });
 
 
@@ -71,12 +73,13 @@ class _$TransactionFilterCopyWithImpl<$Res>
 
 /// Create a copy of TransactionFilter
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? range = null,Object? type = freezed,Object? categoryId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? range = null,Object? type = freezed,Object? categoryId = freezed,Object? search = freezed,}) {
   return _then(TransactionFilter(
 range: null == range ? _self.range : range // ignore: cast_nullable_to_non_nullable
 as DateRange,type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as TransactionType?,categoryId: freezed == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,search: freezed == search ? _self.search : search // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 /// Create a copy of TransactionFilter
@@ -170,10 +173,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateRange range,  TransactionType? type,  int? categoryId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateRange range,  TransactionType? type,  int? categoryId,  String? search)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TransactionFilter() when $default != null:
-return $default(_that.range,_that.type,_that.categoryId);case _:
+return $default(_that.range,_that.type,_that.categoryId,_that.search);case _:
   return orElse();
 
 }
@@ -191,10 +194,10 @@ return $default(_that.range,_that.type,_that.categoryId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateRange range,  TransactionType? type,  int? categoryId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateRange range,  TransactionType? type,  int? categoryId,  String? search)  $default,) {final _that = this;
 switch (_that) {
 case _TransactionFilter():
-return $default(_that.range,_that.type,_that.categoryId);case _:
+return $default(_that.range,_that.type,_that.categoryId,_that.search);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -211,10 +214,10 @@ return $default(_that.range,_that.type,_that.categoryId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateRange range,  TransactionType? type,  int? categoryId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateRange range,  TransactionType? type,  int? categoryId,  String? search)?  $default,) {final _that = this;
 switch (_that) {
 case _TransactionFilter() when $default != null:
-return $default(_that.range,_that.type,_that.categoryId);case _:
+return $default(_that.range,_that.type,_that.categoryId,_that.search);case _:
   return null;
 
 }
@@ -226,7 +229,7 @@ return $default(_that.range,_that.type,_that.categoryId);case _:
 
 
 class _TransactionFilter extends TransactionFilter {
-  const _TransactionFilter({required this.range, this.type, this.categoryId}): super._();
+  const _TransactionFilter({required this.range, this.type, this.categoryId, this.search}): super._();
   
 
 /// Start inclusive, end exclusive, on `transactionDate`.
@@ -235,6 +238,9 @@ class _TransactionFilter extends TransactionFilter {
 @override final  TransactionType? type;
 /// Null means every category.
 @override final  int? categoryId;
+/// Case-insensitive text looked for in the title and description.
+/// Null means no search. Use [normalizeSearch] to build it from input.
+@override final  String? search;
 
 /// Create a copy of TransactionFilter
 /// with the given fields replaced by the non-null parameter values.
@@ -246,18 +252,18 @@ _$TransactionFilterCopyWith<_TransactionFilter> get copyWith => __$TransactionFi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransactionFilter&&(identical(other.range, range) || other.range == range)&&(identical(other.type, type) || other.type == type)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransactionFilter&&(identical(other.range, range) || other.range == range)&&(identical(other.type, type) || other.type == type)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.search, search) || other.search == search));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,range,type,categoryId);
+    return Object.hash(runtimeType,range,type,categoryId,search);
 }
 
 @override
 String toString() {
-    return 'TransactionFilter(range: $range, type: $type, categoryId: $categoryId)';
+    return 'TransactionFilter(range: $range, type: $type, categoryId: $categoryId, search: $search)';
 }
 
 
@@ -268,7 +274,7 @@ abstract mixin class _$TransactionFilterCopyWith<$Res> implements $TransactionFi
   factory _$TransactionFilterCopyWith(_TransactionFilter value, $Res Function(_TransactionFilter) _then) = __$TransactionFilterCopyWithImpl;
 @override @useResult
 $Res call({
- DateRange range, TransactionType? type, int? categoryId
+ DateRange range, TransactionType? type, int? categoryId, String? search
 });
 
 
@@ -285,12 +291,13 @@ class __$TransactionFilterCopyWithImpl<$Res>
 
 /// Create a copy of TransactionFilter
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? range = null,Object? type = freezed,Object? categoryId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? range = null,Object? type = freezed,Object? categoryId = freezed,Object? search = freezed,}) {
   return _then(_TransactionFilter(
 range: null == range ? _self.range : range // ignore: cast_nullable_to_non_nullable
 as DateRange,type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as TransactionType?,categoryId: freezed == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,search: freezed == search ? _self.search : search // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

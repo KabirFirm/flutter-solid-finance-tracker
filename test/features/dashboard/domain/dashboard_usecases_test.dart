@@ -90,6 +90,32 @@ void main() {
       expect(report.expensesByCategory.single.category.name, 'Rent');
     });
 
+    test('lists the latest transactions with their categories', () async {
+      for (var day = 1; day <= 7; day++) {
+        await transactions.save(
+          aTransaction(
+            title: 'Day $day',
+            categoryId: groceries,
+            transactionDate: DateTime(2026, 3, day),
+          ),
+        );
+      }
+      await transactions.save(
+        aTransaction(title: 'April', transactionDate: DateTime(2026, 4, 1)),
+      );
+
+      final report = await watchReport()(march2026).first;
+
+      expect(report.recent.map((r) => r.transaction.title), [
+        'Day 7',
+        'Day 6',
+        'Day 5',
+        'Day 4',
+        'Day 3',
+      ]);
+      expect(report.recent.first.category?.id, groceries);
+    });
+
     test('updates when a transaction is added', () async {
       final expectation = expectLater(
         watchReport()(march2026).map((r) => r.totals.expense.minorUnits),

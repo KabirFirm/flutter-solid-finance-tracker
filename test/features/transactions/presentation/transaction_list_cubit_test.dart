@@ -153,6 +153,40 @@ void main() {
         );
       });
 
+      test('by search text', () async {
+        await transactions.save(
+          aTransaction(title: 'Cinema tickets', categoryId: groceries),
+        );
+        cubit.search('cinema');
+        await pumpEventQueue();
+
+        final view = cubit.state.view as TransactionListLoaded;
+        expect(
+          view.days.single.items.single.transaction.title,
+          'Cinema tickets',
+        );
+        expect(cubit.state.hasActiveFilter, isTrue);
+      });
+
+      test('a search with no match gives a filtered empty view', () async {
+        cubit.search('zzz');
+
+        expect(
+          await viewAfterSettling(),
+          const TransactionListView.empty(filtered: true),
+        );
+      });
+
+      test('clearFilters also clears the search', () async {
+        cubit
+          ..search('zzz')
+          ..clearFilters();
+        await pumpEventQueue();
+
+        expect(cubit.state.search, '');
+        expect(shownCategoryIds(), hasLength(2));
+      });
+
       test('clearFilters shows everything again', () async {
         cubit
           ..filterByType(TransactionType.income)
@@ -236,6 +270,18 @@ void main() {
         verify(() => reader.watch(any())).called(1);
         verify(() => categories.watchAll(includeArchived: true)).called(1);
       },
+    );
+
+    blocTest<TransactionListCubit, TransactionListState>(
+      'spaces around the search text do not start a new query',
+      build: build,
+      act: (cubit) => cubit
+        ..watchMonth(march2026)
+        ..search('rent')
+        ..search('rent ')
+        ..search(' rent')
+        ..search('   '),
+      verify: (_) => verify(() => reader.watch(any())).called(3),
     );
 
     blocTest<TransactionListCubit, TransactionListState>(

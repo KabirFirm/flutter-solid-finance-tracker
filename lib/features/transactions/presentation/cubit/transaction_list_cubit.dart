@@ -8,12 +8,14 @@ import '../../../../core/presentation/error_message.dart';
 import '../../../categories/domain/entities/category_entity.dart';
 import '../../../categories/domain/repositories/category_repository.dart';
 import '../../domain/calculators/income_expense_calculator.dart';
+import '../../domain/entities/categorized_transaction.dart';
 import '../../domain/entities/transaction_entity.dart';
 import '../../domain/entities/transaction_filter.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import 'transaction_list_state.dart';
 
-/// The month's transactions, filtered and grouped by day; delete and undo.
+/// The month's transactions, filtered, searched and grouped by day; delete
+/// and undo.
 ///
 /// Listing and deleting carry no business rules, so this cubit uses the
 /// repository interfaces directly rather than a pass-through use case.
@@ -72,8 +74,15 @@ class TransactionListCubit extends Cubit<TransactionListState> {
     _query();
   }
 
+  /// Shows only transactions whose title or description contains [text].
+  /// Surrounding spaces are ignored, so typing a space does not re-query.
+  void search(String text) {
+    emit(state.copyWith(search: text));
+    _query();
+  }
+
   void clearFilters() {
-    emit(state.copyWith(type: null, categoryId: null));
+    emit(state.copyWith(type: null, categoryId: null, search: ''));
     _query();
   }
 
@@ -92,6 +101,7 @@ class TransactionListCubit extends Cubit<TransactionListState> {
       month,
       type: state.type,
       categoryId: state.categoryId,
+      search: state.search,
     );
     if (filter == _activeFilter) return;
     _activeFilter = filter;
@@ -135,12 +145,12 @@ class TransactionListCubit extends Cubit<TransactionListState> {
     }
     final categoriesById = {for (final c in state.categories) c.id: c};
     // Transactions arrive newest first, so each day's entries are adjacent.
-    final itemsByDay = <DateTime, List<TransactionListItem>>{};
+    final itemsByDay = <DateTime, List<CategorizedTransaction>>{};
     for (final transaction in transactions) {
       final date = transaction.transactionDate;
       final day = DateTime(date.year, date.month, date.day);
       (itemsByDay[day] ??= []).add(
-        TransactionListItem(
+        CategorizedTransaction(
           transaction: transaction,
           category: categoriesById[transaction.categoryId],
         ),
