@@ -63,11 +63,13 @@ GetIt, and a test enforces it. The full design, including trade-offs, is in
 
 ## Testing
 
-191 tests:
+220 tests:
 
 * unit tests for value objects, validation, calculators, report metrics and use cases;
 * `bloc_test` cubit tests;
-* repository contract suites run against **real Isar** and the fakes;
+* repository contract suites (CRUD, filtering, empty results) run against
+  **real Isar** and the fakes;
+* mapper tests, and error-handling tests on a closed database;
 * widget tests with `MockCubit`;
 * an end-to-end flow (add an expense, see it on the list and the overview)
   through the real router and DI;

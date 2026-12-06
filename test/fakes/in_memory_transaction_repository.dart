@@ -1,5 +1,5 @@
-import 'package:personal_finance_management/core/domain/date_range.dart';
 import 'package:personal_finance_management/features/transactions/domain/entities/transaction_entity.dart';
+import 'package:personal_finance_management/features/transactions/domain/entities/transaction_filter.dart';
 import 'package:personal_finance_management/features/transactions/domain/repositories/transaction_repository.dart';
 
 import 'in_memory_store.dart';
@@ -8,16 +8,14 @@ class InMemoryTransactionRepository implements TransactionRepository {
   final _store = InMemoryStore<TransactionEntity>();
 
   @override
-  Stream<List<TransactionEntity>> watchInRange(DateRange range) => _store.watch(
-    () =>
-        _store.items.values
-            .where((transaction) => range.contains(transaction.transactionDate))
-            .toList()
+  Stream<List<TransactionEntity>> watch(TransactionFilter filter) =>
+      _store.watch(
+        () => _store.items.values.where(filter.matches).toList()
           ..sort((a, b) {
             final byDate = b.transactionDate.compareTo(a.transactionDate);
             return byDate != 0 ? byDate : b.id!.compareTo(a.id!);
           }),
-  );
+      );
 
   @override
   Future<TransactionEntity?> getById(int id) async => _store.items[id];

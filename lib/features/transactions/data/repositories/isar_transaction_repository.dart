@@ -1,9 +1,10 @@
 import 'package:isar_community/isar.dart';
 
 import '../../../../core/data/storage_guard.dart';
-import '../../../../core/domain/date_range.dart';
 import '../../domain/entities/transaction_entity.dart';
+import '../../domain/entities/transaction_filter.dart';
 import '../../domain/repositories/transaction_repository.dart';
+import '../mappers/transaction_mapper.dart';
 import '../models/transaction_model.dart';
 
 class IsarTransactionRepository implements TransactionRepository {
@@ -14,12 +15,26 @@ class IsarTransactionRepository implements TransactionRepository {
   IsarCollection<TransactionModel> get _transactions => _isar.transactionModels;
 
   @override
-  Stream<List<TransactionEntity>> watchInRange(DateRange range) => _transactions
-      .filter()
-      .transactionDateBetween(range.start, range.end, includeUpper: false)
-      .watch(fireImmediately: true)
-      .map(_toSortedEntities)
-      .guardStorage();
+  Stream<List<TransactionEntity>> watch(TransactionFilter filter) =>
+      guardStorageStream(
+        () => _transactions
+            .filter()
+            .transactionDateBetween(
+              filter.range.start,
+              filter.range.end,
+              includeUpper: false,
+            )
+            .optional(
+              filter.type != null,
+              (query) => query.and().typeEqualTo(filter.type!),
+            )
+            .optional(
+              filter.categoryId != null,
+              (query) => query.and().categoryIdEqualTo(filter.categoryId!),
+            )
+            .watch(fireImmediately: true)
+            .map(_toSortedEntities),
+      );
 
   @override
   Future<TransactionEntity?> getById(int id) =>

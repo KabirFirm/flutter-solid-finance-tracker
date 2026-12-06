@@ -1,5 +1,5 @@
-import '../../../../core/domain/date_range.dart';
 import '../entities/transaction_entity.dart';
+import '../entities/transaction_filter.dart';
 
 /// Read access to transactions.
 ///
@@ -8,15 +8,17 @@ import '../entities/transaction_entity.dart';
 ///
 /// Contract shared by every implementation (checked by
 /// `test/contracts/transaction_repository_contract.dart`):
-/// * `watchInRange` includes transactions whose `transactionDate` is at
-///   `range.start` and excludes those at `range.end`.
+/// * `watch` returns exactly the transactions that
+///   [TransactionFilter.matches] accepts: dated from `range.start`
+///   (inclusive) to `range.end` (exclusive), and of the filter's type and
+///   category when those are set. No match gives an empty list.
 /// * Results are newest `transactionDate` first; equal dates are ordered by
 ///   id, highest first.
-/// * `watchInRange` emits the current result as soon as it is listened to,
-///   then again after every change.
+/// * `watch` emits the current result as soon as it is listened to, then
+///   again after every change.
 /// * `getById` returns null for an unknown id.
 abstract interface class TransactionReader {
-  Stream<List<TransactionEntity>> watchInRange(DateRange range);
+  Stream<List<TransactionEntity>> watch(TransactionFilter filter);
 
   Future<TransactionEntity?> getById(int id);
 }

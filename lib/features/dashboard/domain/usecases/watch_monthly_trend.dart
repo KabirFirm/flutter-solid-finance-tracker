@@ -1,6 +1,7 @@
 import '../../../../core/domain/date_range.dart';
 import '../../../../core/domain/year_month.dart';
 import '../../../transactions/domain/calculators/income_expense_calculator.dart';
+import '../../../transactions/domain/entities/transaction_filter.dart';
 import '../../../transactions/domain/repositories/transaction_repository.dart';
 import '../entities/monthly_report.dart';
 
@@ -22,7 +23,9 @@ class WatchMonthlyTrend {
         lastMonth.addMonths(-offset),
     ];
     final range = DateRange(start: monthList.first.start, end: lastMonth.end);
-    return _transactions.watchInRange(range).map((transactions) {
+    return _transactions.watch(TransactionFilter(range: range)).map((
+      transactions,
+    ) {
       final totals = _calculator.monthlyTotals(transactions, monthList);
       return [
         for (final month in monthList)

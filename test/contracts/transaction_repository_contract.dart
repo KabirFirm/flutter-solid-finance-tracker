@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_finance_management/core/domain/date_range.dart';
+import 'package:personal_finance_management/core/domain/transaction_type.dart';
+import 'package:personal_finance_management/features/transactions/domain/entities/transaction_filter.dart';
 import 'package:personal_finance_management/features/transactions/domain/repositories/transaction_repository.dart';
 
 import '../helpers/test_data.dart';
@@ -13,7 +15,7 @@ void transactionRepositoryContract({
   Future<void> Function()? dispose,
 }) {
   late TransactionRepository repository;
-  final march = march2026.range;
+  final march = TransactionFilter.month(march2026);
 
   setUp(() async => repository = await create());
   if (dispose != null) tearDown(dispose);
@@ -37,7 +39,7 @@ void transactionRepositoryContract({
     await repository.save(aTransaction(id: id, amountMinor: 2500));
 
     expect((await repository.getById(id))!.amount.minorUnits, 2500);
-    expect(await repository.watchInRange(march).first, hasLength(1));
+    expect(await repository.watch(march).first, hasLength(1));
   });
 
   test('getById returns null for an unknown id', () async {
@@ -53,7 +55,7 @@ void transactionRepositoryContract({
     expect(await repository.getById(id), isNull);
   });
 
-  test('watchInRange includes the start and excludes the end', () async {
+  test('watch includes the start and excludes the end', () async {
     await repository.save(
       aTransaction(transactionDate: DateTime(2026, 2, 28, 23, 59)),
     );
@@ -62,12 +64,12 @@ void transactionRepositoryContract({
     );
     await repository.save(aTransaction(transactionDate: DateTime(2026, 4)));
 
-    final result = await repository.watchInRange(march).first;
+    final result = await repository.watch(march).first;
 
     expect(result.map((t) => t.id), [atStart]);
   });
 
-  test('watchInRange lists newest first, then highest id first', () async {
+  test('watch lists newest first, then highest id first', () async {
     final older = await repository.save(
       aTransaction(transactionDate: DateTime(2026, 3, 1)),
     );
@@ -78,14 +80,14 @@ void transactionRepositoryContract({
       aTransaction(transactionDate: DateTime(2026, 3, 9)),
     );
 
-    final result = await repository.watchInRange(march).first;
+    final result = await repository.watch(march).first;
 
     expect(result.map((t) => t.id), [sameDayB, sameDayA, older]);
   });
 
-  test('watchInRange emits immediately and again after changes', () async {
+  test('watch emits immediately and again after changes', () async {
     final expectation = expectLater(
-      repository.watchInRange(march).map((list) => list.length),
+      repository.watch(march).map((list) => list.length),
       emitsInOrder([0, 1, 0]),
     );
     await pumpEventQueue();
@@ -100,6 +102,70 @@ void transactionRepositoryContract({
     await repository.save(aTransaction());
     final empty = DateRange(start: DateTime(2020), end: DateTime(2020, 2));
 
-    expect(await repository.watchInRange(empty).first, isEmpty);
+    expect(
+      await repository.watch(TransactionFilter(range: empty)).first,
+      isEmpty,
+    );
+  });
+
+  group('filtering', () {
+    late int salary;
+    late int groceries;
+    late int dining;
+
+    setUp(() async {
+      salary = await repository.save(
+        aTransaction(type: TransactionType.income, categoryId: 9),
+      );
+      groceries = await repository.save(aTransaction(categoryId: 1));
+      dining = await repository.save(aTransaction(categoryId: 2));
+      await repository.save(
+        aTransaction(categoryId: 1, transactionDate: DateTime(2026, 4, 2)),
+      );
+    });
+
+    Future<List<int?>> idsFor(TransactionFilter filter) async =>
+        (await repository.watch(filter).first).map((t) => t.id).toList();
+
+    test('by type', () async {
+      expect(
+        await idsFor(
+          TransactionFilter.month(march2026, type: TransactionType.income),
+        ),
+        [salary],
+      );
+      expect(
+        await idsFor(
+          TransactionFilter.month(march2026, type: TransactionType.expense),
+        ),
+        [dining, groceries],
+      );
+    });
+
+    test('by category, still limited to the range', () async {
+      expect(await idsFor(TransactionFilter.month(march2026, categoryId: 1)), [
+        groceries,
+      ]);
+    });
+
+    test('by type and category together', () async {
+      expect(
+        await idsFor(
+          TransactionFilter.month(
+            march2026,
+            type: TransactionType.income,
+            categoryId: 1,
+          ),
+        ),
+        isEmpty,
+      );
+    });
+
+    test('a category with no transactions gives an empty list', () async {
+      expect(
+        await idsFor(TransactionFilter.month(march2026, categoryId: 42)),
+        isEmpty,
+      );
+    });
   });
 }

@@ -12,7 +12,19 @@ const appSchemas = [
   BudgetModelSchema,
 ];
 
-Future<Isar> openAppDatabase() async {
-  final directory = await getApplicationDocumentsDirectory();
-  return Isar.open(appSchemas, directory: directory.path, name: 'finance');
-}
+/// Opens the database with every schema in [directory]. Tests call this
+/// with a temporary folder, so they exercise the same setup as the app.
+Future<Isar> openDatabase({
+  required String directory,
+  String name = 'finance',
+  bool inspector = true,
+}) => Isar.open(
+  appSchemas,
+  directory: directory,
+  name: name,
+  inspector: inspector,
+);
+
+/// The app's database, in the platform's documents folder.
+Future<Isar> openAppDatabase() async =>
+    openDatabase(directory: (await getApplicationDocumentsDirectory()).path);

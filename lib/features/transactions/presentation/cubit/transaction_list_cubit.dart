@@ -10,6 +10,7 @@ import '../../../categories/domain/entities/category_entity.dart';
 import '../../../categories/domain/repositories/category_repository.dart';
 import '../../domain/calculators/income_expense_calculator.dart';
 import '../../domain/entities/transaction_entity.dart';
+import '../../domain/entities/transaction_filter.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import 'transaction_list_state.dart';
 
@@ -35,7 +36,7 @@ class TransactionListCubit extends Cubit<TransactionListState> {
     _subscription?.cancel();
     _subscription =
         combineLatest2(
-          _reader.watchInRange(month.range),
+          _reader.watch(TransactionFilter.month(month)),
           _categories.watchAll(includeArchived: true),
           _toLoadedState,
         ).listen(

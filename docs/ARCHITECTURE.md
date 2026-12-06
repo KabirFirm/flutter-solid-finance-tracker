@@ -87,7 +87,7 @@ presentation ──▶ domain ◀── data
 ## Repository contracts
 
 ```dart
-TransactionReader    { watchInRange(DateRange); getById(int); }
+TransactionReader    { watch(TransactionFilter); getById(int); }
 TransactionWriter    { save(TransactionEntity) -> int; delete(int); }
 TransactionRepository implements TransactionReader, TransactionWriter
 CategoryReader       { watchAll({includeArchived}); getById(int); }
@@ -98,6 +98,11 @@ BudgetRepository     implements BudgetReader { upsert(BudgetEntity); delete(cate
 ```
 
 Validation rules and reports depend only on the `*Reader` interfaces.
+
+`TransactionFilter` (a date range plus an optional type and category) is a
+domain value. Its `matches` method defines what the filter means. Isar runs
+the filter as a database query and the in-memory fake calls `matches`, and the
+contract suite checks that both return the same results.
 
 The ordering, range edges, upsert rules and "emit immediately, then on every
 change" are documented on each interface. Shared suites in `test/contracts/`
@@ -158,8 +163,20 @@ Use cases are plain callable classes with no `UseCase<T, Params>` base class.
 * Enums are stored by name, so reordering them is safe.
 * Isar cannot sort by its `Id` field, so the transaction ordering (date, then
   id) is applied in Dart after the query.
-* Models map to entities with `toEntity()` / `toModel()`, and Isar errors
-  become `StorageException` through `guardStorage`.
+* **Mapping** lives in `data/mappers/*_mapper.dart`, separate from the models,
+  which are schema only. Mappers are tested field by field without a
+  database, and the contract tests then check a real Isar round trip.
+* **Errors:** every repository call goes through `guardStorage` (futures) or
+  `guardStorageStream` (streams). Both turn `IsarError` into a domain
+  `StorageException` that keeps the Isar error as its `cause`. The stream
+  guard also catches errors Isar throws while a query is being built, which is
+  what happens on a closed database. Tests run every repository operation
+  against a closed database to check this.
+* **Opening the database:** `openDatabase(directory:)` is used by both the app
+  (`openAppDatabase`) and the tests, so tests exercise the real setup.
+* **No separate data-source classes:** the repository owns the queries, the
+  mapper owns the conversion, and the guard owns error translation. A
+  data-source class would only pass calls through.
 
 ## Dependency injection
 

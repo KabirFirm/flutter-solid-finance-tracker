@@ -4,6 +4,7 @@ import '../../../budgets/domain/repositories/budget_repository.dart';
 import '../../../categories/domain/repositories/category_repository.dart';
 import '../../../transactions/domain/calculators/category_expense_calculator.dart';
 import '../../../transactions/domain/calculators/income_expense_calculator.dart';
+import '../../../transactions/domain/entities/transaction_filter.dart';
 import '../../../transactions/domain/repositories/transaction_repository.dart';
 import '../entities/metric_value.dart';
 import '../entities/monthly_report.dart';
@@ -32,7 +33,7 @@ class WatchMonthlyReport {
   final CategoryExpenseCalculator _expenses;
 
   Stream<MonthlyReport> call(YearMonth month) => combineLatest3(
-    _transactions.watchInRange(month.range),
+    _transactions.watch(TransactionFilter.month(month)),
     _categories.watchAll(includeArchived: true),
     _budgets.watchForMonth(month),
     (transactions, categories, budgets) {

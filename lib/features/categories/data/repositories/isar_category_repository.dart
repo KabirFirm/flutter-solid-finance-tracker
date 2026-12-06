@@ -3,6 +3,7 @@ import 'package:isar_community/isar.dart';
 import '../../../../core/data/storage_guard.dart';
 import '../../domain/entities/category_entity.dart';
 import '../../domain/repositories/category_repository.dart';
+import '../mappers/category_mapper.dart';
 import '../models/category_model.dart';
 
 class IsarCategoryRepository implements CategoryRepository {
@@ -14,12 +15,16 @@ class IsarCategoryRepository implements CategoryRepository {
 
   @override
   Stream<List<CategoryEntity>> watchAll({bool includeArchived = false}) =>
-      _categories
-          .filter()
-          .optional(!includeArchived, (query) => query.isArchivedEqualTo(false))
-          .watch(fireImmediately: true)
-          .map(_toSortedEntities)
-          .guardStorage();
+      guardStorageStream(
+        () => _categories
+            .filter()
+            .optional(
+              !includeArchived,
+              (query) => query.isArchivedEqualTo(false),
+            )
+            .watch(fireImmediately: true)
+            .map(_toSortedEntities),
+      );
 
   @override
   Future<CategoryEntity?> getById(int id) =>
