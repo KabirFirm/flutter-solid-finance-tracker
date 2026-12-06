@@ -6,20 +6,20 @@ import '../../../../core/presentation/error_message.dart';
 import '../../domain/entities/category_entity.dart';
 import '../../domain/repositories/category_repository.dart';
 import '../../domain/usecases/delete_category.dart';
+import '../../domain/usecases/save_category.dart';
 import 'categories_state.dart';
 
-/// Active categories. Saving goes straight to the repository interface (no
-/// business rule beyond the field checks here); deleting goes through
-/// [DeleteCategory], which owns the archive-or-delete rule.
+/// Active categories. Reads through [CategoryReader]; every change goes
+/// through a use case, so the name rules ([SaveCategory]) and the
+/// archive-or-delete rule ([DeleteCategory]) cannot be bypassed from here.
 class CategoriesCubit extends Cubit<CategoriesState> {
-  CategoriesCubit(this._categories, this._deleteCategory)
+  CategoriesCubit(this._categories, this._saveCategory, this._deleteCategory)
     : super(const CategoriesState.loading());
 
-  final CategoryRepository _categories;
+  final CategoryReader _categories;
+  final SaveCategory _saveCategory;
   final DeleteCategory _deleteCategory;
   StreamSubscription<List<CategoryEntity>>? _subscription;
-
-  static const maxNameLength = 30;
 
   /// Starts watching. Calling it again while watching does nothing.
   void watch() {
@@ -36,13 +36,8 @@ class CategoriesCubit extends Cubit<CategoriesState> {
 
   /// Returns an error message, or null when saved.
   Future<String?> save(CategoryEntity category) async {
-    final name = category.name.trim();
-    if (name.isEmpty) return 'Enter a name.';
-    if (name.length > maxNameLength) {
-      return 'Use at most $maxNameLength characters.';
-    }
     try {
-      await _categories.save(category.copyWith(name: name));
+      await _saveCategory(category);
       return null;
     } catch (error) {
       return errorMessageOf(error);

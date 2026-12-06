@@ -17,9 +17,12 @@ typedef InMemoryStorage = ({
 
 /// Stage 3 with test doubles: the in-memory counterpart of
 /// `registerIsarStorage`. Call `registerApplication` afterwards.
+///
+/// The usage checkers default to in-memory ones that answer from these
+/// fakes, like the Isar checkers answer from the database.
 InMemoryStorage registerInMemoryStorage(
   GetIt sl, {
-  List<CategoryUsageChecker> usageCheckers = const [],
+  List<CategoryUsageChecker>? usageCheckers,
 }) {
   final storage = (
     transactions: InMemoryTransactionRepository(),
@@ -30,6 +33,9 @@ InMemoryStorage registerInMemoryStorage(
     ..registerSingleton<TransactionRepository>(storage.transactions)
     ..registerSingleton<CategoryRepository>(storage.categories)
     ..registerSingleton<BudgetRepository>(storage.budgets)
-    ..registerSingleton<List<CategoryUsageChecker>>(usageCheckers);
+    ..registerSingleton<List<CategoryUsageChecker>>(
+      usageCheckers ??
+          [storage.transactions.categoryUsage, storage.budgets.categoryUsage],
+    );
   return storage;
 }

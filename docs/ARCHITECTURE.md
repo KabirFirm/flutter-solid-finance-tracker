@@ -220,6 +220,7 @@ flowchart LR
   subgraph Domain
     ST[SaveTransaction]
     TV[TransactionValidator + rules]
+    SC[SaveCategory]
     DEL[DeleteCategory]
     SB[SetBudget]
     CB[CopyBudgetsFromPreviousMonth]
@@ -245,7 +246,8 @@ flowchart LR
 
   TLC --> TR & CR
   TFC --> ST & TR & CR & CLK
-  CC --> CR & DEL
+  CC --> CR & SC & DEL
+  SC --> CR
   BC --> WBP & SB & CB & BR & CR
   DC --> WMR & WMT
 
@@ -296,7 +298,7 @@ One cubit per screen, each with one job:
 | `TransactionListCubit` | the month's transactions, searched and filtered by type and category, grouped by day; delete and undo | `TransactionReader`, `TransactionWriter`, `CategoryReader` |
 | `TransactionDetailsCubit` | one transaction, read-only; delete and undo | `TransactionReader`, `TransactionWriter`, `CategoryReader` |
 | `TransactionFormCubit` | create and edit one transaction | `SaveTransaction`, `TransactionReader`, `CategoryReader`, `Clock` |
-| `CategoriesCubit` | list, add, rename, delete categories | `CategoryRepository`, `DeleteCategory` |
+| `CategoriesCubit` | list, add, rename, delete categories | `CategoryReader`, `SaveCategory`, `DeleteCategory` |
 | `BudgetsCubit` | the month's budgets: set, remove, copy from last month | `WatchBudgetProgress`, `SetBudget`, `CopyBudgetsFromPreviousMonth`, `BudgetRepository`, `CategoryReader` |
 | `DashboardCubit` | the month's report and the six-month trend | `WatchMonthlyReport`, `WatchMonthlyTrend` |
 
@@ -443,6 +445,33 @@ Mocks are used to check that something was called (did `SaveTransaction` skip
 | Interfaces for formatters and mappers | Interfaces only at layer boundaries, plus `Clock`. |
 | Isar links | Integer foreign keys. |
 | Melos or multiple packages | One package. |
+
+## SOLID audit (December 2026)
+
+An audit of the code (not the docs) found and fixed four problems; each has
+a regression test.
+
+| Principle | Problem found | Fix | Regression test |
+|---|---|---|---|
+| SRP | `CategoriesCubit` validated category names (blank, 30 characters): a business rule in presentation | `SaveCategory` use case | `save_category_test.dart` |
+| ISP | `CategoriesCubit` received the full `CategoryRepository` but only read and saved, so it could archive or delete around `DeleteCategory` | depends on `CategoryReader` + `SaveCategory` + `DeleteCategory` | `categories_cubit_test.dart` ("needs only read access") |
+| SRP | `BudgetsCubit` re-implemented "which categories can have a budget", duplicating `SetBudget` | `SetBudget.accepts` is the single rule, used by both | `budget_domain_test.dart` |
+| LSP | the usage-checker test double was `const []` ("never in use"), so tests hard-deleted categories the app would archive; the real checkers' answers were untested | in-memory checkers + one contract run on Isar and in-memory | `category_usage_checker_contract.dart`, `injection_test.dart` |
+| OCP | metric tiles shared one row: a 5th metric shrank each to 59 px on a small phone, so adding a metric meant changing the widget | tiles keep a minimum width and wrap | `open_closed_test.dart` (fails with the old widget: 42 px) |
+
+Kept on purpose, after review:
+
+* `SetBudget` depends on `BudgetRepository` but only calls `upsert`, and
+  `BudgetsCubit` uses it only for `delete`. A `BudgetWriter` would still
+  expose `upsert` to the cubit, so it would add an interface without
+  removing the bypass; removing a budget has no rule to bypass.
+* `TransactionListCubit` and `TransactionDetailsCubit` restore a deleted
+  transaction with `TransactionWriter.save`, not `SaveTransaction`: Undo
+  must put back the exact record, timestamps included, even if its category
+  has since been archived.
+* A metric that needs data outside `ReportData` (for example last month)
+  means extending `ReportData`. That is a change to the input, not to the
+  workflow, and is not worth anticipating.
 
 ## Known limitations
 

@@ -2,6 +2,7 @@ import '../../../../core/domain/app_exception.dart';
 import '../../../../core/domain/money.dart';
 import '../../../../core/domain/transaction_type.dart';
 import '../../../../core/domain/year_month.dart';
+import '../../../categories/domain/entities/category_entity.dart';
 import '../../../categories/domain/repositories/category_repository.dart';
 import '../entities/budget_entity.dart';
 import '../repositories/budget_repository.dart';
@@ -17,6 +18,11 @@ class SetBudget {
 
   final BudgetRepository _budgets;
   final CategoryReader _categories;
+
+  /// Whether [category] can have a budget: active expense categories only.
+  /// The single source of this rule; screens use it to offer choices.
+  static bool accepts(CategoryEntity category) =>
+      category.type == TransactionType.expense && !category.isArchived;
 
   /// Throws a [ValidationException] when the limit is not positive or the
   /// category is not an active expense category.
@@ -51,7 +57,7 @@ class SetBudget {
         message: 'Choose a category.',
       );
     }
-    if (category.type != TransactionType.expense) {
+    if (!accepts(category)) {
       return const ValidationIssue(
         field: BudgetFields.category,
         message: 'Budgets can only be set for expense categories.',

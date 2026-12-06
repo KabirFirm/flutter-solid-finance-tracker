@@ -75,6 +75,15 @@ void main() {
   });
 
   group('SetBudget', () {
+    test('accepts only active expense categories', () {
+      expect(SetBudget.accepts(aCategory()), isTrue);
+      expect(
+        SetBudget.accepts(aCategory(type: TransactionType.income)),
+        isFalse,
+      );
+      expect(SetBudget.accepts(aCategory(isArchived: true)), isFalse);
+    });
+
     late InMemoryBudgetRepository budgets;
     late InMemoryCategoryRepository categories;
     late SetBudget setBudget;

@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/domain/combine_latest.dart';
 import '../../../../core/domain/money.dart';
-import '../../../../core/domain/transaction_type.dart';
 import '../../../../core/domain/year_month.dart';
 import '../../../../core/presentation/error_message.dart';
 import '../../../categories/domain/repositories/category_repository.dart';
@@ -45,7 +44,7 @@ class BudgetsCubit extends Cubit<BudgetsState> {
         ) {
           final budgeted = {for (final p in progress) p.category.id};
           final unbudgeted = categories
-              .where((c) => c.type == TransactionType.expense)
+              .where(SetBudget.accepts)
               .where((c) => !budgeted.contains(c.id))
               .toList();
           return progress.isEmpty

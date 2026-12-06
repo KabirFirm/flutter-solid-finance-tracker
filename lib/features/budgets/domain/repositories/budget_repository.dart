@@ -7,6 +7,9 @@ import '../entities/budget_entity.dart';
 /// `test/contracts/budget_repository_contract.dart`):
 /// * `watchForMonth` emits that month's budgets as soon as it is listened
 ///   to, then again after every change. Order is unspecified.
+/// * A storage failure is reported as a `StorageException` (a stream emits
+///   it as an error); no database-specific error type leaks out. Checked
+///   for Isar by `test/data/storage_error_handling_test.dart`.
 abstract interface class BudgetReader {
   Stream<List<BudgetEntity>> watchForMonth(YearMonth month);
 }

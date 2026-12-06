@@ -8,6 +8,9 @@ import '../entities/category_entity.dart';
 ///   again after every change. The list is sorted by name, ignoring case.
 /// * Archived categories are left out unless `includeArchived` is true.
 /// * `getById` returns archived categories too, and null for unknown ids.
+/// * A storage failure is reported as a `StorageException` (a stream emits
+///   it as an error); no database-specific error type leaks out. Checked
+///   for Isar by `test/data/storage_error_handling_test.dart`.
 abstract interface class CategoryReader {
   Stream<List<CategoryEntity>> watchAll({bool includeArchived = false});
 

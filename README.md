@@ -66,13 +66,13 @@ GetIt, and a test enforces it. The full design, including trade-offs, is in
 
 ## Testing
 
-370 tests:
+401 tests:
 
 * unit tests for value objects, validation, calculators, report metrics and use cases;
 * `bloc_test` cubit tests: loading, empty, loaded, failure (injected with
   mocktail), user actions, filtering, and no duplicate emissions or reloads;
-* repository contract suites (CRUD, filtering, empty results) run against
-  **real Isar** and the fakes;
+* repository and category-usage contract suites (CRUD, filtering, search,
+  empty results, usage) run against **real Isar** and the fakes;
 * mapper tests, and error-handling tests on a closed database;
 * widget tests with `MockCubit` for every screen's loading, empty, error and
   loaded states;

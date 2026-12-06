@@ -177,6 +177,26 @@ void transactionRepositoryContract({
       );
     });
 
+    test('search ignores case beyond ASCII', () async {
+      final id = await repository.save(aTransaction(title: 'CAFÉ CRÈME'));
+      expect(
+        await idsFor(TransactionFilter.month(march2026, search: 'café crème')),
+        [id],
+      );
+    });
+
+    test('search treats * and ? as plain characters', () async {
+      await repository.save(aTransaction(title: 'Plain title'));
+      final star = await repository.save(aTransaction(title: 'Promo *50*'));
+      expect(await idsFor(TransactionFilter.month(march2026, search: '*')), [
+        star,
+      ]);
+      expect(
+        await idsFor(TransactionFilter.month(march2026, search: 'P?ain')),
+        isEmpty,
+      );
+    });
+
     test('search combines with the other filters', () async {
       await repository.save(aTransaction(title: 'Rent', categoryId: 3));
 

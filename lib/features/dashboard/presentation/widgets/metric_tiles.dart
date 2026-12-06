@@ -5,11 +5,14 @@ import '../../../../core/presentation/money_formatter.dart';
 import '../../domain/entities/metric_value.dart';
 
 /// Renders whatever report metrics are registered. Adding a metric in the
-/// domain needs no change here.
+/// domain needs no change here: tiles keep a minimum width and wrap onto
+/// more rows instead of shrinking.
 class MetricTiles extends StatelessWidget {
   const MetricTiles({super.key, required this.metrics});
 
   final List<MetricResult> metrics;
+
+  static const minTileWidth = 88.0;
 
   @override
   Widget build(BuildContext context) {
@@ -17,11 +20,24 @@ class MetricTiles extends StatelessWidget {
     return Card(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-        child: Row(
-          children: [
-            for (final metric in metrics)
-              Expanded(child: _MetricTile(metric: metric)),
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final perRow = (constraints.maxWidth ~/ minTileWidth).clamp(
+              1,
+              metrics.length,
+            );
+            final tileWidth = constraints.maxWidth / perRow;
+            return Wrap(
+              runSpacing: 12,
+              children: [
+                for (final metric in metrics)
+                  SizedBox(
+                    width: tileWidth,
+                    child: _MetricTile(metric: metric),
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );

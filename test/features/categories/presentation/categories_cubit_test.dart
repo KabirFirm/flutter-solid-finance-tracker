@@ -4,6 +4,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:personal_finance_management/core/domain/app_exception.dart';
 import 'package:personal_finance_management/features/categories/domain/repositories/category_usage_checker.dart';
 import 'package:personal_finance_management/features/categories/domain/usecases/delete_category.dart';
+import 'package:personal_finance_management/features/categories/domain/usecases/save_category.dart';
 import 'package:personal_finance_management/features/categories/presentation/cubit/categories_cubit.dart';
 import 'package:personal_finance_management/features/categories/presentation/cubit/categories_state.dart';
 
@@ -25,8 +26,28 @@ void main() {
     when(() => usage.isCategoryInUse(any())).thenAnswer((_) async => false);
   });
 
-  CategoriesCubit build() =>
-      CategoriesCubit(categories, DeleteCategory(categories, [usage]));
+  CategoriesCubit build() => CategoriesCubit(
+    categories,
+    SaveCategory(categories),
+    DeleteCategory(categories, [usage]),
+  );
+
+  test('needs only read access; changes go through use cases', () async {
+    // A read-only double compiles here: the cubit cannot archive or delete
+    // behind DeleteCategory's back.
+    final reader = MockCategoryReader();
+    when(reader.watchAll).thenAnswer((_) => Stream.value([aCategory(id: 1)]));
+    final cubit = CategoriesCubit(
+      reader,
+      SaveCategory(categories),
+      DeleteCategory(categories, [usage]),
+    )..watch();
+    await pumpEventQueue();
+
+    expect(cubit.state, isA<CategoriesLoaded>());
+    expect(await cubit.save(aCategory(name: ' ')), 'Enter a name.');
+    await cubit.close();
+  });
 
   test('starts loading', () {
     expect(build().state, const CategoriesState.loading());
@@ -62,7 +83,11 @@ void main() {
     build: () {
       final repository = MockCategoryRepository();
       when(repository.watchAll).thenAnswer((_) => Stream.value([]));
-      return CategoriesCubit(repository, DeleteCategory(repository, const []));
+      return CategoriesCubit(
+        repository,
+        SaveCategory(repository),
+        DeleteCategory(repository, const []),
+      );
     },
     act: (cubit) => cubit
       ..watch()
@@ -77,7 +102,11 @@ void main() {
       when(repository.watchAll).thenAnswer(
         (_) => Stream.error(const StorageException('Disk is full.')),
       );
-      return CategoriesCubit(repository, DeleteCategory(repository, const []));
+      return CategoriesCubit(
+        repository,
+        SaveCategory(repository),
+        DeleteCategory(repository, const []),
+      );
     },
     act: (cubit) => cubit.watch(),
     expect: () => [const CategoriesState.failure('Disk is full.')],
@@ -107,6 +136,7 @@ void main() {
           .thenThrow(const StorageException('Disk is full.'));
       final cubit = CategoriesCubit(
         repository,
+        SaveCategory(repository),
         DeleteCategory(repository, const []),
       );
 

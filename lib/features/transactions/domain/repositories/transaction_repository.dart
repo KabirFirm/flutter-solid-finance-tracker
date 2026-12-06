@@ -17,6 +17,9 @@ import '../entities/transaction_filter.dart';
 /// * `watch` emits the current result as soon as it is listened to, then
 ///   again after every change.
 /// * `getById` returns null for an unknown id.
+/// * A storage failure is reported as a `StorageException` (a stream emits
+///   it as an error); no database-specific error type leaks out. Checked
+///   for Isar by `test/data/storage_error_handling_test.dart`.
 abstract interface class TransactionReader {
   Stream<List<TransactionEntity>> watch(TransactionFilter filter);
 

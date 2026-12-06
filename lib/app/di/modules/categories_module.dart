@@ -7,6 +7,7 @@ import '../../../features/categories/data/repositories/isar_category_repository.
 import '../../../features/categories/domain/repositories/category_repository.dart';
 import '../../../features/categories/domain/repositories/category_usage_checker.dart';
 import '../../../features/categories/domain/usecases/delete_category.dart';
+import '../../../features/categories/domain/usecases/save_category.dart';
 import '../../../features/categories/presentation/cubit/categories_cubit.dart';
 import '../../../features/transactions/data/repositories/isar_transaction_category_usage.dart';
 
@@ -28,6 +29,7 @@ abstract final class CategoriesModule {
   /// Step 4.
   static void registerDomain(GetIt sl) => sl
     ..registerLazySingleton<CategoryReader>(() => sl<CategoryRepository>())
+    ..registerLazySingleton(() => SaveCategory(sl()))
     ..registerLazySingleton(() => DeleteCategory(sl(), sl()))
     // First-run data. Depends only on CategoryRepository, so it seeds a fake
     // store in tests exactly as it seeds Isar in the app.
@@ -35,5 +37,5 @@ abstract final class CategoriesModule {
 
   /// Step 5.
   static void registerPresentation(GetIt sl) =>
-      sl.registerFactory(() => CategoriesCubit(sl(), sl()));
+      sl.registerFactory(() => CategoriesCubit(sl(), sl(), sl()));
 }

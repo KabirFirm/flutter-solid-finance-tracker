@@ -158,6 +158,25 @@ void main() {
       );
     });
 
+    test('the in-memory doubles keep the archive-when-used rule', () async {
+      final storage = registerInMemoryStorage(sl);
+      registerApplication(sl, locale: 'en_US');
+      final used = await storage.categories.save(aCategory(name: 'Used'));
+      final budgeted = await storage.categories.save(
+        aCategory(name: 'Budgeted'),
+      );
+      final unused = await storage.categories.save(aCategory(name: 'Unused'));
+      await storage.transactions.save(aTransaction(categoryId: used));
+      await storage.budgets.upsert(aBudget(categoryId: budgeted));
+      final delete = sl<DeleteCategory>();
+
+      // Before the fix the doubles answered "never in use", so these were
+      // hard-deleted in tests but archived in the app.
+      expect(await delete(used), CategoryDeletionResult.archived);
+      expect(await delete(budgeted), CategoryDeletionResult.archived);
+      expect(await delete(unused), CategoryDeletionResult.deleted);
+    });
+
     test('replaced usage checkers decide what DeleteCategory does', () async {
       final checker = _MockUsageChecker();
       when(() => checker.isCategoryInUse(any())).thenAnswer((_) async => true);
