@@ -8,6 +8,17 @@ and the five **SOLID** principles, with tests that enforce both.
 
 No backend, no accounts, no network: data stays on the device in Isar.
 
+## Download
+
+**[Get the latest Android APK](https://github.com/KabirFirm/flutter-solid-finance-tracker/releases/latest)**,
+open it on your phone and tap Install (allow installing unknown apps if
+asked). The app is called **MyFinance** on your home screen. To update,
+install a newer APK over the old one; your data is kept.
+
+Releasing a version: bump `version:` in `pubspec.yaml`, then push a matching
+tag (`git tag v1.0.0 && git push origin v1.0.0`).
+`.github/workflows/release.yml` tests, builds, signs and publishes the APK.
+
 ## Features
 
 * **Transactions:** add, edit and delete income and expenses with title,
