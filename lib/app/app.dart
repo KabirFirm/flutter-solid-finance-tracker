@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../core/domain/clock.dart';
 import '../core/presentation/money_formatter.dart';
 import '../core/presentation/selected_month_cubit.dart';
+import 'splash_screen.dart';
 import 'theme.dart';
 
 class FinanceApp extends StatelessWidget {
@@ -26,7 +27,7 @@ class FinanceApp extends StatelessWidget {
       child: BlocProvider(
         create: (_) => SelectedMonthCubit(clock),
         child: MaterialApp.router(
-          title: 'Finance Tracker',
+          title: SplashScreen.appName,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),

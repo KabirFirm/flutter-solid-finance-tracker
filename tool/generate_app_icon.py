@@ -5,13 +5,19 @@
 Android: legacy mipmaps, plus an adaptive icon (API 26+) whose foreground
 keeps the artwork inside the 66 dp safe zone, and a monochrome layer for
 themed icons (Android 13+). iOS: every size listed in AppIcon.appiconset,
-without alpha as the App Store requires. Requires Pillow.
+without alpha as the App Store requires.
+
+Splash: the same artwork on a 288 dp canvas, the size Android 12+ uses for a
+splash icon, plus the app name on a 200 x 80 dp canvas, the size of an
+Android 12+ splash branding image. Both are written as Android drawables,
+iOS launch images and the Flutter assets shown while the app loads.
+Requires Pillow and a bold sans font (see FONTS).
 """
 import json
 import re
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 SS = 4  # supersampling for smooth edges
 TEAL = (0, 105, 110)  # theme seed colour, lib/app/theme.dart
@@ -23,6 +29,19 @@ CLEAR = (0, 0, 0, 0)
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / 'android/app/src/main/res'
 IOS = ROOT / 'ios/Runner/Assets.xcassets/AppIcon.appiconset'
+IOS_LAUNCH = ROOT / 'ios/Runner/Assets.xcassets/LaunchImage.imageset'
+FLUTTER_ASSETS = ROOT / 'assets/splash'
+IOS_LAUNCH_NAME = ROOT / 'ios/Runner/Assets.xcassets/LaunchName.imageset'
+SPLASH_DP = 288  # Android 12+ splash icon canvas
+APP_NAME = 'MyFinance'  # keep in step with AndroidManifest.xml, Info.plist
+NAME_DP = (200, 80)  # Android 12+ splash branding image canvas
+NAME_FONT_DP = 32
+FONTS = [
+    '/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf',
+    '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+    '/System/Library/Fonts/Supplemental/Arial Bold.ttf',
+    'C:/Windows/Fonts/arialbd.ttf',
+]
 DENSITIES = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
 
 
@@ -113,6 +132,49 @@ def ios():
             IOS / image['filename'])
 
 
+def app_name(scale):
+    """APP_NAME in white, centred on a transparent NAME_DP canvas."""
+    font_path = next((f for f in FONTS if Path(f).exists()), None)
+    if font_path is None:
+        raise SystemExit('No bold sans font found; add one to FONTS.')
+    width, height = (round(v * scale * SS) for v in NAME_DP)
+    img = Image.new('RGBA', (width, height), CLEAR)
+    font = ImageFont.truetype(font_path, round(NAME_FONT_DP * scale * SS))
+    ImageDraw.Draw(img).text((width / 2, height / 2), APP_NAME, font=font,
+                             fill=WHITE, anchor='mm')
+    return img.resize((width // SS, height // SS), Image.LANCZOS)
+
+
+def splash():
+    """Splash logo (the adaptive foreground artwork at SPLASH_DP) and name."""
+    logo = artwork(1024, 0.44)
+
+    def write(path, image):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        image.save(path, optimize=True)
+
+    def write_logo(path, scale):
+        pixels = round(SPLASH_DP * scale)
+        write(path, logo.resize((pixels, pixels), Image.LANCZOS))
+
+    for name, scale in DENSITIES.items():
+        write_logo(RES / f'drawable-{name}/splash_logo.png', scale)
+        write(RES / f'drawable-{name}/splash_name.png', app_name(scale))
+    for suffix, scale in [('', 1), ('@2x', 2), ('@3x', 3)]:
+        write_logo(IOS_LAUNCH / f'LaunchImage{suffix}.png', scale)
+        write(IOS_LAUNCH_NAME / f'LaunchName{suffix}.png', app_name(scale))
+    for folder, scale in [('', 1), ('2.0x/', 2), ('3.0x/', 3)]:
+        write_logo(FLUTTER_ASSETS / f'{folder}splash_logo.png', scale)
+        write(FLUTTER_ASSETS / f'{folder}splash_name.png', app_name(scale))
+    (IOS_LAUNCH_NAME / 'Contents.json').write_text(json.dumps({
+        'images': [{'idiom': 'universal', 'filename': f'LaunchName{s}.png',
+                    'scale': f'{n}x'} for s, n in [('', 1), ('@2x', 2),
+                                                   ('@3x', 3)]],
+        'info': {'version': 1, 'author': 'xcode'},
+    }, indent=2) + '\n')
+
+
 if __name__ == '__main__':
     android()
     ios()
+    splash()

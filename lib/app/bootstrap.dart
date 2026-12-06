@@ -14,16 +14,15 @@ import 'app.dart';
 import 'database.dart';
 import 'di/injection.dart';
 
-/// Startup sequence: locale, database, then [initializeApp].
-/// Returns the root widget ready for `runApp`.
+/// Startup sequence: locale and database (side by side, they are
+/// independent), then [initializeApp]. Returns the root widget.
 Future<Widget> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final locale = await _initializeLocale();
-  return initializeApp(
-    GetIt.instance,
-    database: await openAppDatabase(),
-    locale: locale,
-  );
+  final (locale, database) = await (
+    _initializeLocale(),
+    openAppDatabase(),
+  ).wait;
+  return initializeApp(GetIt.instance, database: database, locale: locale);
 }
 
 /// Wires every dependency, adds first-run data and builds the root widget.
