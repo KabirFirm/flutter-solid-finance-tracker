@@ -180,19 +180,112 @@ Use cases are plain callable classes with no `UseCase<T, Params>` base class.
 
 ## Dependency injection
 
-`lib/app/di/injection.dart` is the only file that knows every concrete class.
+All wiring lives in `lib/app/di/`. `injection.dart` runs the stages, and
+`modules/*_module.dart` holds each feature's registrations for each stage.
+No other code calls GetIt, except the route builders in `router.dart`, which
+create a cubit per screen. Every class receives its dependencies through its
+constructor.
 
-| Registration | Lifetime |
-|---|---|
-| `Isar`, `Clock` | singleton |
-| Repositories, usage checkers, use cases | lazy singleton. `TransactionRepository` is also exposed as `TransactionReader` and `TransactionWriter`. |
-| Cubits | factory, created in GoRouter route builders through `BlocProvider` |
+### Stages
 
-Registration is split into `registerIsarStorage` and `registerApplication`. The
-end-to-end test (`test/app/app_flow_test.dart`) registers in-memory storage and
-calls the real `registerApplication` unchanged. `injectable` is not used: with
-about 15 registrations, writing them by hand is short and readable, and it
-avoids another code generator.
+| # | Stage | Registered | Lifetime |
+|---|---|---|---|
+| 1 | Database | `Isar` | singleton (opened before registration) |
+| 2 | Data sources | none: repositories query Isar directly | |
+| 3 | Storage | `TransactionRepository`, `CategoryRepository`, `BudgetRepository` (Isar implementations); `List<CategoryUsageChecker>` | lazy singleton |
+| 4 | Domain | `Clock`; reader/writer views of the repositories; `TransactionValidator` and its rules; `List<ReportMetric>`; `CategorySeeder`; every use case | singleton / lazy singleton |
+| 5 | Presentation | every cubit | factory: a new one per screen |
+| 6 | Application | `MoneyFormatter`, `GoRouter` | singleton / lazy singleton |
+
+`configureDependencies` runs all six stages for the app. `registerIsarStorage`
+is stage 3 on its own, and `registerApplication` covers stages 4 to 6. Tests
+replace stage 3 with `registerInMemoryStorage` (in `test/helpers/`) and then
+call the real `registerApplication`, so the rest of the graph under test is
+the production graph.
+
+### Graph
+
+Arrows point from a class to what it needs. Everything to the right of the
+storage layer sees only domain interfaces.
+
+```mermaid
+flowchart LR
+  subgraph Presentation
+    TLC[TransactionListCubit]
+    TFC[TransactionFormCubit]
+    CC[CategoriesCubit]
+    BC[BudgetsCubit]
+    DC[DashboardCubit]
+  end
+  subgraph Domain
+    ST[SaveTransaction]
+    TV[TransactionValidator + rules]
+    DEL[DeleteCategory]
+    SB[SetBudget]
+    CB[CopyBudgetsFromPreviousMonth]
+    WBP[WatchBudgetProgress]
+    WMR[WatchMonthlyReport]
+    WMT[WatchMonthlyTrend]
+    RM["List&lt;ReportMetric&gt;"]
+    CLK[Clock]
+  end
+  subgraph Contracts["Domain interfaces"]
+    TR[TransactionReader / Writer]
+    CR[CategoryReader / Repository]
+    BR[BudgetReader / Repository]
+    UC["List&lt;CategoryUsageChecker&gt;"]
+  end
+  subgraph Storage["Storage (Isar or in-memory)"]
+    ITR[IsarTransactionRepository]
+    ICR[IsarCategoryRepository]
+    IBR[IsarBudgetRepository]
+    IUC[Isar usage checkers]
+    DB[(Isar)]
+  end
+
+  TLC --> TR & CR
+  TFC --> ST & TR & CR & CLK
+  CC --> CR & DEL
+  BC --> WBP & SB & CB & BR & CR
+  DC --> WMR & WMT
+
+  ST --> TR & TV & CLK
+  TV --> CR & TR & CLK
+  DEL --> CR & UC
+  SB --> BR & CR
+  CB --> BR & SB
+  WBP --> BR & CR & TR
+  WMR --> TR & CR & BR & RM
+  WMT --> TR
+  RM --> CLK
+
+  TR -.implemented by.-> ITR
+  CR -.implemented by.-> ICR
+  BR -.implemented by.-> IBR
+  UC -.implemented by.-> IUC
+  ITR & ICR & IBR & IUC --> DB
+```
+
+There are no cycles. Every arrow points down a stage or stays inside the
+domain, and the only domain-to-domain links are `CopyBudgets → SetBudget`
+and `SaveTransaction → TransactionValidator`. `test/app/injection_test.dart`
+resolves every registration, which would fail on a cycle.
+
+### What the tests check
+
+* Every registration resolves on real Isar.
+* Repositories are the Isar implementations, and each reader/writer view is
+  the same object as its repository.
+* Use cases are shared, and cubits are new on every request.
+* Test doubles: in-memory storage, a fixed `Clock` and mock usage checkers
+  each reach the code that uses them.
+* `initializeApp` wires everything and seeds categories only on the first
+  start.
+* The real app starts and renders on a real database.
+
+`injectable` is not used: with about 25 registrations, writing them by hand
+in feature modules is short and readable, and it avoids another code
+generator.
 
 ## SOLID, class by class
 

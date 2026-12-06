@@ -2,8 +2,10 @@ import 'dart:ui';
 
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
+import 'package:isar_community/isar.dart';
 
 import '../core/domain/clock.dart';
 import '../core/presentation/money_formatter.dart';
@@ -11,23 +13,35 @@ import '../features/categories/data/category_seeder.dart';
 import 'app.dart';
 import 'database.dart';
 import 'di/injection.dart';
-import 'router.dart';
 
-/// Startup sequence: locale, database, dependencies, first-run data.
+/// Startup sequence: locale, database, then [initializeApp].
 /// Returns the root widget ready for `runApp`.
 Future<Widget> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
-
   final locale = await _initializeLocale();
+  return initializeApp(
+    GetIt.instance,
+    database: await openAppDatabase(),
+    locale: locale,
+  );
+}
 
-  final sl = GetIt.instance;
-  configureDependencies(sl, await openAppDatabase());
+/// Wires every dependency, adds first-run data and builds the root widget.
+///
+/// Separate from [bootstrap] so tests can start the real app on a temporary
+/// database and their own [GetIt] instance.
+Future<Widget> initializeApp(
+  GetIt sl, {
+  required Isar database,
+  required String locale,
+  Clock clock = const SystemClock(),
+}) async {
+  configureDependencies(sl, database: database, locale: locale, clock: clock);
   await sl<CategorySeeder>().seedIfEmpty();
-
   return FinanceApp(
-    router: buildRouter(sl),
+    router: sl<GoRouter>(),
     clock: sl<Clock>(),
-    moneyFormatter: MoneyFormatter(locale),
+    moneyFormatter: sl<MoneyFormatter>(),
   );
 }
 

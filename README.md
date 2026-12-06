@@ -63,7 +63,7 @@ GetIt, and a test enforces it. The full design, including trade-offs, is in
 
 ## Testing
 
-220 tests:
+256 tests:
 
 * unit tests for value objects, validation, calculators, report metrics and use cases;
 * `bloc_test` cubit tests;
@@ -73,6 +73,9 @@ GetIt, and a test enforces it. The full design, including trade-offs, is in
 * widget tests with `MockCubit`;
 * an end-to-end flow (add an expense, see it on the list and the overview)
   through the real router and DI;
+* dependency-injection tests: every registration resolves, lifetimes are
+  right, test doubles can replace storage and services, and the real app
+  starts on a real database;
 * an architecture test that fails if domain code imports Flutter, Isar or
   GetIt.
 
