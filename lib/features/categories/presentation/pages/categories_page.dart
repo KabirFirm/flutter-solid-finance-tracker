@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/domain/transaction_type.dart';
 import '../../../../core/presentation/widgets/category_avatar.dart';
+import '../../../../core/presentation/widgets/empty_state.dart';
 import '../../../../core/presentation/widgets/failure_view.dart';
 import '../../domain/entities/category_entity.dart';
 import '../cubit/categories_cubit.dart';
@@ -29,6 +30,11 @@ class CategoriesPage extends StatelessWidget {
             child: CircularProgressIndicator(),
           ),
           CategoriesFailure(:final message) => FailureView(message),
+          CategoriesEmpty() => const EmptyState(
+            icon: Icons.category_outlined,
+            title: 'No categories',
+            message: 'Tap Add to create one.',
+          ),
           CategoriesLoaded(:final categories) => ListView(
             padding: const EdgeInsets.only(bottom: 96),
             children: [

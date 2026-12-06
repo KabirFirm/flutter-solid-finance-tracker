@@ -2,8 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/domain/app_exception.dart';
-import '../../../../core/domain/combine_latest.dart';
+import '../../../../core/domain/transaction_type.dart';
 import '../../../../core/domain/year_month.dart';
 import '../../../../core/presentation/error_message.dart';
 import '../../../categories/domain/entities/category_entity.dart';
@@ -14,36 +13,68 @@ import '../../domain/entities/transaction_filter.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import 'transaction_list_state.dart';
 
-/// The month's transactions, grouped by day.
+/// The month's transactions, filtered and grouped by day; delete and undo.
 ///
-/// Listing and deleting have no business rules, so this cubit talks to the
-/// repositories directly instead of going through use cases.
+/// Listing and deleting carry no business rules, so this cubit uses the
+/// repository interfaces directly rather than a pass-through use case.
+///
+/// Categories are watched once; only the transaction query is replaced
+/// when the month or a filter changes, and asking for what is already
+/// shown does nothing.
 class TransactionListCubit extends Cubit<TransactionListState> {
   TransactionListCubit(
     this._reader,
     this._writer,
     this._categories, [
     this._calculator = const IncomeExpenseCalculator(),
-  ]) : super(const TransactionListState.loading());
+  ]) : super(const TransactionListState());
 
   final TransactionReader _reader;
   final TransactionWriter _writer;
   final CategoryReader _categories;
   final IncomeExpenseCalculator _calculator;
-  StreamSubscription<TransactionListState>? _subscription;
+
+  StreamSubscription<List<CategoryEntity>>? _categorySubscription;
+  StreamSubscription<List<TransactionEntity>>? _transactionSubscription;
+  TransactionFilter? _activeFilter;
+  YearMonth? _month;
+  List<TransactionEntity>? _transactions;
 
   void watchMonth(YearMonth month) {
-    _subscription?.cancel();
-    _subscription =
-        combineLatest2(
-          _reader.watch(TransactionFilter.month(month)),
-          _categories.watchAll(includeArchived: true),
-          _toLoadedState,
-        ).listen(
-          emit,
-          onError: (Object error) =>
-              emit(TransactionListState.failure(errorMessageOf(error))),
-        );
+    _month = month;
+    _categorySubscription ??= _categories
+        .watchAll(includeArchived: true)
+        .listen((categories) {
+          emit(state.copyWith(categories: categories));
+          _refreshView();
+        }, onError: _onError);
+    _query();
+  }
+
+  /// Pass null to show both income and expenses. A category filter of the
+  /// other type is cleared.
+  void filterByType(TransactionType? type) {
+    final category = _categoryById(state.categoryId);
+    final keepCategory =
+        category == null || type == null || category.type == type;
+    emit(
+      state.copyWith(
+        type: type,
+        categoryId: keepCategory ? state.categoryId : null,
+      ),
+    );
+    _query();
+  }
+
+  /// Pass null to show every category.
+  void filterByCategory(int? categoryId) {
+    emit(state.copyWith(categoryId: categoryId));
+    _query();
+  }
+
+  void clearFilters() {
+    emit(state.copyWith(type: null, categoryId: null));
+    _query();
   }
 
   /// Returns an error message, or null when the transaction was deleted.
@@ -54,20 +85,55 @@ class TransactionListCubit extends Cubit<TransactionListState> {
   Future<String?> restore(TransactionEntity transaction) =>
       _run(() => _writer.save(transaction));
 
+  void _query() {
+    final month = _month;
+    if (month == null) return;
+    final filter = TransactionFilter.month(
+      month,
+      type: state.type,
+      categoryId: state.categoryId,
+    );
+    if (filter == _activeFilter) return;
+    _activeFilter = filter;
+    unawaited(_transactionSubscription?.cancel());
+    _transactionSubscription = _reader.watch(filter).listen((transactions) {
+      _transactions = transactions;
+      _refreshView();
+    }, onError: _onError);
+  }
+
+  void _refreshView() {
+    final transactions = _transactions;
+    if (transactions == null) return;
+    emit(state.copyWith(view: _viewOf(transactions)));
+  }
+
+  void _onError(Object error) => emit(
+    state.copyWith(view: TransactionListView.failure(errorMessageOf(error))),
+  );
+
   Future<String?> _run(Future<Object?> Function() action) async {
     try {
       await action();
       return null;
-    } on AppException catch (error) {
-      return error.message;
+    } catch (error) {
+      return errorMessageOf(error);
     }
   }
 
-  TransactionListState _toLoadedState(
-    List<TransactionEntity> transactions,
-    List<CategoryEntity> categories,
-  ) {
-    final categoriesById = {for (final c in categories) c.id: c};
+  CategoryEntity? _categoryById(int? id) {
+    if (id == null) return null;
+    for (final category in state.categories) {
+      if (category.id == id) return category;
+    }
+    return null;
+  }
+
+  TransactionListView _viewOf(List<TransactionEntity> transactions) {
+    if (transactions.isEmpty) {
+      return TransactionListView.empty(filtered: state.hasActiveFilter);
+    }
+    final categoriesById = {for (final c in state.categories) c.id: c};
     // Transactions arrive newest first, so each day's entries are adjacent.
     final itemsByDay = <DateTime, List<TransactionListItem>>{};
     for (final transaction in transactions) {
@@ -80,7 +146,7 @@ class TransactionListCubit extends Cubit<TransactionListState> {
         ),
       );
     }
-    return TransactionListState.loaded(
+    return TransactionListView.loaded(
       days: [
         for (final MapEntry(key: day, value: items) in itemsByDay.entries)
           TransactionDay(day: day, items: items),
@@ -91,7 +157,8 @@ class TransactionListCubit extends Cubit<TransactionListState> {
 
   @override
   Future<void> close() async {
-    await _subscription?.cancel();
+    await _categorySubscription?.cancel();
+    await _transactionSubscription?.cancel();
     return super.close();
   }
 }

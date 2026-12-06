@@ -14,6 +14,7 @@ import '../../../../core/presentation/widgets/month_switcher.dart';
 import '../../domain/entities/transaction_totals.dart';
 import '../cubit/transaction_list_cubit.dart';
 import '../cubit/transaction_list_state.dart';
+import '../widgets/transaction_filter_bar.dart';
 import '../widgets/transaction_tile.dart';
 
 class TransactionsPage extends StatelessWidget {
@@ -36,22 +37,41 @@ class TransactionsPage extends StatelessWidget {
           label: const Text('Add'),
         ),
         body: BlocBuilder<TransactionListCubit, TransactionListState>(
-          builder: (context, state) => switch (state) {
-            TransactionListLoading() => const Center(
-              child: CircularProgressIndicator(),
-            ),
-            TransactionListFailure(:final message) => FailureView(message),
-            TransactionListLoaded(:final days) when days.isEmpty =>
-              const EmptyState(
-                icon: Icons.receipt_long_outlined,
-                title: 'No transactions this month',
-                message: 'Tap Add to record income or an expense.',
+          builder: (context, state) => Column(
+            children: [
+              TransactionFilterBar(state: state),
+              Expanded(
+                child: switch (state.view) {
+                  TransactionListLoading() => const Center(
+                    child: CircularProgressIndicator(),
+                  ),
+                  TransactionListFailure(:final message) => FailureView(
+                    message,
+                  ),
+                  TransactionListEmpty(filtered: true) => EmptyState(
+                    icon: Icons.filter_alt_off_outlined,
+                    title: 'Nothing matches these filters',
+                    message: 'Try another type or category.',
+                    action: TextButton(
+                      onPressed: context
+                          .read<TransactionListCubit>()
+                          .clearFilters,
+                      child: const Text('Clear filters'),
+                    ),
+                  ),
+                  TransactionListEmpty() => const EmptyState(
+                    icon: Icons.receipt_long_outlined,
+                    title: 'No transactions this month',
+                    message: 'Tap Add to record income or an expense.',
+                  ),
+                  TransactionListLoaded(:final days, :final totals) => _List(
+                    days: days,
+                    totals: totals,
+                  ),
+                },
               ),
-            TransactionListLoaded(:final days, :final totals) => _List(
-              days: days,
-              totals: totals,
-            ),
-          },
+            ],
+          ),
         ),
       ),
     );

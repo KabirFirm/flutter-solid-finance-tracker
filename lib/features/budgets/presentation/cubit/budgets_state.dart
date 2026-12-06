@@ -9,6 +9,12 @@ part 'budgets_state.freezed.dart';
 sealed class BudgetsState with _$BudgetsState {
   const factory BudgetsState.loading() = BudgetsLoading;
 
+  /// No budgets this month. [unbudgetedCategories] are the expense
+  /// categories a budget can be added for.
+  const factory BudgetsState.empty({
+    required List<CategoryEntity> unbudgetedCategories,
+  }) = BudgetsEmpty;
+
   const factory BudgetsState.loaded({
     required List<BudgetProgress> progress,
 

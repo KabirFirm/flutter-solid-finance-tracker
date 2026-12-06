@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/domain/year_month.dart';
 import '../../../../core/presentation/selected_month_cubit.dart';
+import '../../../../core/presentation/widgets/empty_state.dart';
 import '../../../../core/presentation/widgets/failure_view.dart';
 import '../../../../core/presentation/widgets/month_switcher.dart';
 import '../cubit/dashboard_cubit.dart';
@@ -41,6 +42,13 @@ class DashboardPage extends StatelessWidget {
               child: CircularProgressIndicator(),
             ),
             DashboardFailure(:final message) => FailureView(message),
+            DashboardEmpty() => const EmptyState(
+              icon: Icons.insights_outlined,
+              title: 'Nothing to show yet',
+              message:
+                  'Add your first transaction and your overview '
+                  'appears here.',
+            ),
             DashboardLoaded(:final report, :final trend) => ListView(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
               children: [

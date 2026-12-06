@@ -8,6 +8,10 @@ part 'dashboard_state.freezed.dart';
 sealed class DashboardState with _$DashboardState {
   const factory DashboardState.loading() = DashboardLoading;
 
+  /// No transactions in the month or the months of the trend: nothing to
+  /// chart yet.
+  const factory DashboardState.empty() = DashboardEmpty;
+
   const factory DashboardState.loaded({
     required MonthlyReport report,
     required List<MonthlyTrendPoint> trend,

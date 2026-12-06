@@ -56,11 +56,12 @@ extension BudgetsStatePatterns on BudgetsState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( BudgetsLoading value)?  loading,TResult Function( BudgetsLoaded value)?  loaded,TResult Function( BudgetsFailure value)?  failure,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( BudgetsLoading value)?  loading,TResult Function( BudgetsEmpty value)?  empty,TResult Function( BudgetsLoaded value)?  loaded,TResult Function( BudgetsFailure value)?  failure,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case BudgetsLoading() when loading != null:
-return loading(_that);case BudgetsLoaded() when loaded != null:
+return loading(_that);case BudgetsEmpty() when empty != null:
+return empty(_that);case BudgetsLoaded() when loaded != null:
 return loaded(_that);case BudgetsFailure() when failure != null:
 return failure(_that);case _:
   return orElse();
@@ -80,11 +81,12 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( BudgetsLoading value)  loading,required TResult Function( BudgetsLoaded value)  loaded,required TResult Function( BudgetsFailure value)  failure,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( BudgetsLoading value)  loading,required TResult Function( BudgetsEmpty value)  empty,required TResult Function( BudgetsLoaded value)  loaded,required TResult Function( BudgetsFailure value)  failure,}){
 final _that = this;
 switch (_that) {
 case BudgetsLoading():
-return loading(_that);case BudgetsLoaded():
+return loading(_that);case BudgetsEmpty():
+return empty(_that);case BudgetsLoaded():
 return loaded(_that);case BudgetsFailure():
 return failure(_that);}
 }
@@ -100,11 +102,12 @@ return failure(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( BudgetsLoading value)?  loading,TResult? Function( BudgetsLoaded value)?  loaded,TResult? Function( BudgetsFailure value)?  failure,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( BudgetsLoading value)?  loading,TResult? Function( BudgetsEmpty value)?  empty,TResult? Function( BudgetsLoaded value)?  loaded,TResult? Function( BudgetsFailure value)?  failure,}){
 final _that = this;
 switch (_that) {
 case BudgetsLoading() when loading != null:
-return loading(_that);case BudgetsLoaded() when loaded != null:
+return loading(_that);case BudgetsEmpty() when empty != null:
+return empty(_that);case BudgetsLoaded() when loaded != null:
 return loaded(_that);case BudgetsFailure() when failure != null:
 return failure(_that);case _:
   return null;
@@ -123,10 +126,11 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<BudgetProgress> progress,  List<CategoryEntity> unbudgetedCategories)?  loaded,TResult Function( String message)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<CategoryEntity> unbudgetedCategories)?  empty,TResult Function( List<BudgetProgress> progress,  List<CategoryEntity> unbudgetedCategories)?  loaded,TResult Function( String message)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case BudgetsLoading() when loading != null:
-return loading();case BudgetsLoaded() when loaded != null:
+return loading();case BudgetsEmpty() when empty != null:
+return empty(_that.unbudgetedCategories);case BudgetsLoaded() when loaded != null:
 return loaded(_that.progress,_that.unbudgetedCategories);case BudgetsFailure() when failure != null:
 return failure(_that.message);case _:
   return orElse();
@@ -146,10 +150,11 @@ return failure(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<BudgetProgress> progress,  List<CategoryEntity> unbudgetedCategories)  loaded,required TResult Function( String message)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<CategoryEntity> unbudgetedCategories)  empty,required TResult Function( List<BudgetProgress> progress,  List<CategoryEntity> unbudgetedCategories)  loaded,required TResult Function( String message)  failure,}) {final _that = this;
 switch (_that) {
 case BudgetsLoading():
-return loading();case BudgetsLoaded():
+return loading();case BudgetsEmpty():
+return empty(_that.unbudgetedCategories);case BudgetsLoaded():
 return loaded(_that.progress,_that.unbudgetedCategories);case BudgetsFailure():
 return failure(_that.message);}
 }
@@ -165,10 +170,11 @@ return failure(_that.message);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<BudgetProgress> progress,  List<CategoryEntity> unbudgetedCategories)?  loaded,TResult? Function( String message)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<CategoryEntity> unbudgetedCategories)?  empty,TResult? Function( List<BudgetProgress> progress,  List<CategoryEntity> unbudgetedCategories)?  loaded,TResult? Function( String message)?  failure,}) {final _that = this;
 switch (_that) {
 case BudgetsLoading() when loading != null:
-return loading();case BudgetsLoaded() when loaded != null:
+return loading();case BudgetsEmpty() when empty != null:
+return empty(_that.unbudgetedCategories);case BudgetsLoaded() when loaded != null:
 return loaded(_that.progress,_that.unbudgetedCategories);case BudgetsFailure() when failure != null:
 return failure(_that.message);case _:
   return null;
@@ -209,6 +215,80 @@ String toString() {
 
 
 
+
+/// @nodoc
+
+
+class BudgetsEmpty implements BudgetsState {
+  const BudgetsEmpty({required  List<CategoryEntity> unbudgetedCategories}): _unbudgetedCategories = unbudgetedCategories;
+  
+
+ final  List<CategoryEntity> _unbudgetedCategories;
+ List<CategoryEntity> get unbudgetedCategories {
+  if (_unbudgetedCategories is EqualUnmodifiableListView) return _unbudgetedCategories;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_unbudgetedCategories);
+}
+
+
+/// Create a copy of BudgetsState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$BudgetsEmptyCopyWith<BudgetsEmpty> get copyWith => _$BudgetsEmptyCopyWithImpl<BudgetsEmpty>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is BudgetsEmpty&&const DeepCollectionEquality().equals(other.unbudgetedCategories, _unbudgetedCategories));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_unbudgetedCategories));
+}
+
+@override
+String toString() {
+    return 'BudgetsState.empty(unbudgetedCategories: $unbudgetedCategories)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $BudgetsEmptyCopyWith<$Res> implements $BudgetsStateCopyWith<$Res> {
+  factory $BudgetsEmptyCopyWith(BudgetsEmpty value, $Res Function(BudgetsEmpty) _then) = _$BudgetsEmptyCopyWithImpl;
+@useResult
+$Res call({
+ List<CategoryEntity> unbudgetedCategories
+});
+
+
+
+
+}
+/// @nodoc
+class _$BudgetsEmptyCopyWithImpl<$Res>
+    implements $BudgetsEmptyCopyWith<$Res> {
+  _$BudgetsEmptyCopyWithImpl(this._self, this._then);
+
+  final BudgetsEmpty _self;
+  final $Res Function(BudgetsEmpty) _then;
+
+/// Create a copy of BudgetsState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? unbudgetedCategories = null,}) {
+  return _then(BudgetsEmpty(
+unbudgetedCategories: null == unbudgetedCategories ? _self._unbudgetedCategories : unbudgetedCategories // ignore: cast_nullable_to_non_nullable
+as List<CategoryEntity>,
+  ));
+}
+
+
+}
 
 /// @nodoc
 

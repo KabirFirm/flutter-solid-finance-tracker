@@ -63,10 +63,11 @@ GetIt, and a test enforces it. The full design, including trade-offs, is in
 
 ## Testing
 
-256 tests:
+317 tests:
 
 * unit tests for value objects, validation, calculators, report metrics and use cases;
-* `bloc_test` cubit tests;
+* `bloc_test` cubit tests: loading, empty, loaded, failure (injected with
+  mocktail), user actions, filtering, and no duplicate emissions or reloads;
 * repository contract suites (CRUD, filtering, empty results) run against
   **real Isar** and the fakes;
 * mapper tests, and error-handling tests on a closed database;
@@ -76,8 +77,8 @@ GetIt, and a test enforces it. The full design, including trade-offs, is in
 * dependency-injection tests: every registration resolves, lifetimes are
   right, test doubles can replace storage and services, and the real app
   starts on a real database;
-* an architecture test that fails if domain code imports Flutter, Isar or
-  GetIt.
+* architecture tests that fail if domain code imports Flutter, Isar or
+  GetIt, or if presentation code imports Isar, GetIt or the data layer.
 
 ## Tech
 

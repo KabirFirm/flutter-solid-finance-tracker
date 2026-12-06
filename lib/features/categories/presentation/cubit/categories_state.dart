@@ -8,6 +8,8 @@ part 'categories_state.freezed.dart';
 sealed class CategoriesState with _$CategoriesState {
   const factory CategoriesState.loading() = CategoriesLoading;
 
+  const factory CategoriesState.empty() = CategoriesEmpty;
+
   const factory CategoriesState.loaded(List<CategoryEntity> categories) =
       CategoriesLoaded;
 

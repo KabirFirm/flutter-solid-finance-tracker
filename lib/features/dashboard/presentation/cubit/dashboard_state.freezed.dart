@@ -56,11 +56,12 @@ extension DashboardStatePatterns on DashboardState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( DashboardLoading value)?  loading,TResult Function( DashboardLoaded value)?  loaded,TResult Function( DashboardFailure value)?  failure,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( DashboardLoading value)?  loading,TResult Function( DashboardEmpty value)?  empty,TResult Function( DashboardLoaded value)?  loaded,TResult Function( DashboardFailure value)?  failure,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case DashboardLoading() when loading != null:
-return loading(_that);case DashboardLoaded() when loaded != null:
+return loading(_that);case DashboardEmpty() when empty != null:
+return empty(_that);case DashboardLoaded() when loaded != null:
 return loaded(_that);case DashboardFailure() when failure != null:
 return failure(_that);case _:
   return orElse();
@@ -80,11 +81,12 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( DashboardLoading value)  loading,required TResult Function( DashboardLoaded value)  loaded,required TResult Function( DashboardFailure value)  failure,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( DashboardLoading value)  loading,required TResult Function( DashboardEmpty value)  empty,required TResult Function( DashboardLoaded value)  loaded,required TResult Function( DashboardFailure value)  failure,}){
 final _that = this;
 switch (_that) {
 case DashboardLoading():
-return loading(_that);case DashboardLoaded():
+return loading(_that);case DashboardEmpty():
+return empty(_that);case DashboardLoaded():
 return loaded(_that);case DashboardFailure():
 return failure(_that);}
 }
@@ -100,11 +102,12 @@ return failure(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( DashboardLoading value)?  loading,TResult? Function( DashboardLoaded value)?  loaded,TResult? Function( DashboardFailure value)?  failure,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( DashboardLoading value)?  loading,TResult? Function( DashboardEmpty value)?  empty,TResult? Function( DashboardLoaded value)?  loaded,TResult? Function( DashboardFailure value)?  failure,}){
 final _that = this;
 switch (_that) {
 case DashboardLoading() when loading != null:
-return loading(_that);case DashboardLoaded() when loaded != null:
+return loading(_that);case DashboardEmpty() when empty != null:
+return empty(_that);case DashboardLoaded() when loaded != null:
 return loaded(_that);case DashboardFailure() when failure != null:
 return failure(_that);case _:
   return null;
@@ -123,10 +126,11 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( MonthlyReport report,  List<MonthlyTrendPoint> trend)?  loaded,TResult Function( String message)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function()?  empty,TResult Function( MonthlyReport report,  List<MonthlyTrendPoint> trend)?  loaded,TResult Function( String message)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case DashboardLoading() when loading != null:
-return loading();case DashboardLoaded() when loaded != null:
+return loading();case DashboardEmpty() when empty != null:
+return empty();case DashboardLoaded() when loaded != null:
 return loaded(_that.report,_that.trend);case DashboardFailure() when failure != null:
 return failure(_that.message);case _:
   return orElse();
@@ -146,10 +150,11 @@ return failure(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( MonthlyReport report,  List<MonthlyTrendPoint> trend)  loaded,required TResult Function( String message)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function()  empty,required TResult Function( MonthlyReport report,  List<MonthlyTrendPoint> trend)  loaded,required TResult Function( String message)  failure,}) {final _that = this;
 switch (_that) {
 case DashboardLoading():
-return loading();case DashboardLoaded():
+return loading();case DashboardEmpty():
+return empty();case DashboardLoaded():
 return loaded(_that.report,_that.trend);case DashboardFailure():
 return failure(_that.message);}
 }
@@ -165,10 +170,11 @@ return failure(_that.message);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( MonthlyReport report,  List<MonthlyTrendPoint> trend)?  loaded,TResult? Function( String message)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function()?  empty,TResult? Function( MonthlyReport report,  List<MonthlyTrendPoint> trend)?  loaded,TResult? Function( String message)?  failure,}) {final _that = this;
 switch (_that) {
 case DashboardLoading() when loading != null:
-return loading();case DashboardLoaded() when loaded != null:
+return loading();case DashboardEmpty() when empty != null:
+return empty();case DashboardLoaded() when loaded != null:
 return loaded(_that.report,_that.trend);case DashboardFailure() when failure != null:
 return failure(_that.message);case _:
   return null;
@@ -202,6 +208,38 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
     return 'DashboardState.loading()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class DashboardEmpty implements DashboardState {
+  const DashboardEmpty();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardEmpty);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'DashboardState.empty()';
 }
 
 

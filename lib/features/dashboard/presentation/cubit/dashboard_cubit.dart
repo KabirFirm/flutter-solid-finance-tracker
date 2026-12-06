@@ -16,15 +16,20 @@ class DashboardCubit extends Cubit<DashboardState> {
   final WatchMonthlyReport _watchReport;
   final WatchMonthlyTrend _watchTrend;
   StreamSubscription<DashboardState>? _subscription;
+  YearMonth? _month;
 
+  /// Watches [month]. Asking for the month already shown does nothing.
   void watchMonth(YearMonth month) {
-    _subscription?.cancel();
+    if (month == _month) return;
+    _month = month;
+    unawaited(_subscription?.cancel());
     _subscription =
         combineLatest2(
           _watchReport(month),
           _watchTrend(month),
-          (report, trend) =>
-              DashboardState.loaded(report: report, trend: trend),
+          (report, trend) => trend.every((point) => point.totals.isEmpty)
+              ? const DashboardState.empty()
+              : DashboardState.loaded(report: report, trend: trend),
         ).listen(
           emit,
           onError: (Object error) =>

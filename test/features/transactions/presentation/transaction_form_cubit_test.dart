@@ -1,5 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:personal_finance_management/core/domain/app_exception.dart';
 import 'package:personal_finance_management/core/domain/money.dart';
 import 'package:personal_finance_management/core/domain/transaction_type.dart';
 import 'package:personal_finance_management/features/transactions/domain/usecases/save_transaction.dart';
@@ -12,6 +14,7 @@ import 'package:personal_finance_management/features/transactions/presentation/c
 import '../../../fakes/in_memory_category_repository.dart';
 import '../../../fakes/in_memory_transaction_repository.dart';
 import '../../../helpers/fixed_clock.dart';
+import '../../../helpers/mocks.dart';
 import '../../../helpers/test_data.dart';
 
 void main() {
@@ -189,4 +192,115 @@ void main() {
       expect(saved.createdAt, clock.value);
     },
   );
+
+  blocTest<TransactionFormCubit, TransactionFormState>(
+    'editing updates the same transaction and keeps createdAt',
+    build: buildCubit,
+    setUp: () => transactions.save(
+      aTransaction(
+        id: 5,
+        categoryId: groceries,
+        createdAt: DateTime(2026, 3, 1),
+      ),
+    ),
+    act: (cubit) async {
+      await cubit.load(id: 5);
+      cubit.titleChanged('Corrected');
+      await cubit.submit();
+    },
+    verify: (cubit) async {
+      expect(cubit.state.status, TransactionFormStatus.saved);
+      final saved = (await transactions.getById(5))!;
+      expect(saved.title, 'Corrected');
+      expect(saved.createdAt, DateTime(2026, 3, 1));
+      expect(saved.updatedAt, clock.value);
+    },
+  );
+
+  group('failures', () {
+    late MockTransactionWriter writer;
+    late MockCategoryReader categoryReader;
+
+    setUpAll(() => registerFallbackValue(aTransaction()));
+
+    setUp(() {
+      writer = MockTransactionWriter();
+      categoryReader = MockCategoryReader();
+      when(() => categoryReader.getById(any()))
+          .thenAnswer((_) async => aCategory(id: 1));
+      when(() => categoryReader.watchAll(includeArchived: true))
+          .thenAnswer((_) => Stream.value([aCategory(id: 1)]));
+    });
+
+    TransactionFormCubit buildWith() => TransactionFormCubit(
+      SaveTransaction(
+        transactions,
+        writer,
+        TransactionValidator([CategoryMatchesTypeRule(categoryReader)]),
+        clock,
+      ),
+      transactions,
+      categoryReader,
+      clock,
+    );
+
+    blocTest<TransactionFormCubit, TransactionFormState>(
+      'a storage failure on save keeps the form open with the message',
+      setUp: () =>
+          when(() => writer.save(any()))
+              .thenThrow(const StorageException('Disk is full.')),
+      build: buildWith,
+      act: (cubit) async {
+        await cubit.load();
+        cubit
+          ..titleChanged('Rent')
+          ..amountChanged('10')
+          ..categoryChanged(1);
+        await cubit.submit();
+      },
+      verify: (cubit) {
+        expect(cubit.state.status, TransactionFormStatus.editing);
+        expect(cubit.state.errorMessage, 'Disk is full.');
+      },
+    );
+
+    blocTest<TransactionFormCubit, TransactionFormState>(
+      'a failure while loading still opens the form, with the message',
+      setUp: () =>
+          when(() => categoryReader.watchAll(includeArchived: true))
+              .thenAnswer((_) => Stream.error(StateError('bug'))),
+      build: buildWith,
+      act: (cubit) => cubit.load(),
+      verify: (cubit) {
+        expect(cubit.state.status, TransactionFormStatus.editing);
+        expect(cubit.state.errorMessage, isNotNull);
+      },
+    );
+
+    blocTest<TransactionFormCubit, TransactionFormState>(
+      'saving shows the saving status before the result',
+      setUp: () => when(() => writer.save(any())).thenAnswer((_) async => 1),
+      build: buildWith,
+      act: (cubit) async {
+        await cubit.load();
+        cubit
+          ..titleChanged('Rent')
+          ..amountChanged('10')
+          ..categoryChanged(1);
+        await cubit.submit();
+      },
+      expect: () => containsAllInOrder(<Matcher>[
+        isA<TransactionFormState>().having(
+          (s) => s.status,
+          'status',
+          TransactionFormStatus.saving,
+        ),
+        isA<TransactionFormState>().having(
+          (s) => s.status,
+          'status',
+          TransactionFormStatus.saved,
+        ),
+      ]),
+    );
+  });
 }

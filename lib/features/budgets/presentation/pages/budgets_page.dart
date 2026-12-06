@@ -6,6 +6,7 @@ import '../../../../core/presentation/selected_month_cubit.dart';
 import '../../../../core/presentation/widgets/empty_state.dart';
 import '../../../../core/presentation/widgets/failure_view.dart';
 import '../../../../core/presentation/widgets/month_switcher.dart';
+import '../../../categories/domain/entities/category_entity.dart';
 import '../../domain/entities/budget_progress.dart';
 import '../cubit/budgets_cubit.dart';
 import '../cubit/budgets_state.dart';
@@ -27,11 +28,12 @@ class BudgetsPage extends StatelessWidget {
             bottom: const MonthSwitcher(),
           ),
           floatingActionButton: switch (state) {
-            BudgetsLoaded(:final unbudgetedCategories)
+            BudgetsLoaded(:final unbudgetedCategories) ||
+            BudgetsEmpty(:final unbudgetedCategories)
                 when unbudgetedCategories.isNotEmpty =>
               FloatingActionButton.extended(
                 heroTag: null,
-                onPressed: () => _addBudget(context, state),
+                onPressed: () => _addBudget(context, unbudgetedCategories),
                 icon: const Icon(Icons.add),
                 label: const Text('Add'),
               ),
@@ -42,7 +44,7 @@ class BudgetsPage extends StatelessWidget {
               child: CircularProgressIndicator(),
             ),
             BudgetsFailure(:final message) => FailureView(message),
-            BudgetsLoaded(:final progress) when progress.isEmpty => Column(
+            BudgetsEmpty() => Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const EmptyState(
@@ -81,14 +83,12 @@ class BudgetsPage extends StatelessWidget {
     messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _addBudget(BuildContext context, BudgetsLoaded state) {
+  void _addBudget(BuildContext context, List<CategoryEntity> choices) {
     final cubit = context.read<BudgetsCubit>();
     showDialog<void>(
       context: context,
-      builder: (_) => BudgetEditorDialog(
-        choices: state.unbudgetedCategories,
-        onSave: cubit.setLimit,
-      ),
+      builder: (_) =>
+          BudgetEditorDialog(choices: choices, onSave: cubit.setLimit),
     );
   }
 

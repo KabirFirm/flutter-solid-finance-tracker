@@ -15,30 +15,81 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TransactionListState {
 
-
+/// Null shows both income and expenses.
+ TransactionType? get type;/// Null shows every category.
+ int? get categoryId;/// All categories, archived included, for labels and filter choices.
+ List<CategoryEntity> get categories; TransactionListView get view;
+/// Create a copy of TransactionListState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TransactionListStateCopyWith<TransactionListState> get copyWith => _$TransactionListStateCopyWithImpl<TransactionListState>(this as TransactionListState, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is TransactionListState);
+  final _this = this as TransactionListState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransactionListState&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&const DeepCollectionEquality().equals(other.categories, _this.categories)&&(identical(other.view, _this.view) || other.view == _this.view));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+  final _this = this as TransactionListState;
+  return Object.hash(runtimeType,_this.type,_this.categoryId,const DeepCollectionEquality().hash(_this.categories),_this.view);
+}
 
 @override
 String toString() {
-    return 'TransactionListState()';
+  final _this = this as TransactionListState;
+  return 'TransactionListState(type: ${_this.type}, categoryId: ${_this.categoryId}, categories: ${_this.categories}, view: ${_this.view})';
 }
 
 
 }
 
 /// @nodoc
-class $TransactionListStateCopyWith<$Res>  {
-$TransactionListStateCopyWith(TransactionListState _, $Res Function(TransactionListState) __);
+abstract mixin class $TransactionListStateCopyWith<$Res>  {
+  factory $TransactionListStateCopyWith(TransactionListState value, $Res Function(TransactionListState) _then) = _$TransactionListStateCopyWithImpl;
+@useResult
+$Res call({
+ TransactionType? type, int? categoryId, List<CategoryEntity> categories, TransactionListView view
+});
+
+
+$TransactionListViewCopyWith<$Res> get view;
+
+}
+/// @nodoc
+class _$TransactionListStateCopyWithImpl<$Res>
+    implements $TransactionListStateCopyWith<$Res> {
+  _$TransactionListStateCopyWithImpl(this._self, this._then);
+
+  final TransactionListState _self;
+  final $Res Function(TransactionListState) _then;
+
+/// Create a copy of TransactionListState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? type = freezed,Object? categoryId = freezed,Object? categories = null,Object? view = null,}) {
+  return _then(TransactionListState(
+type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as TransactionType?,categoryId: freezed == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
+as int?,categories: null == categories ? _self.categories : categories // ignore: cast_nullable_to_non_nullable
+as List<CategoryEntity>,view: null == view ? _self.view : view // ignore: cast_nullable_to_non_nullable
+as TransactionListView,
+  ));
+}
+/// Create a copy of TransactionListState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TransactionListViewCopyWith<$Res> get view {
+  
+  return $TransactionListViewCopyWith<$Res>(_self.view, (value) {
+    return _then(_self.copyWith(view: value));
+  });
+}
 }
 
 
@@ -56,11 +107,265 @@ extension TransactionListStatePatterns on TransactionListState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( TransactionListLoading value)?  loading,TResult Function( TransactionListLoaded value)?  loaded,TResult Function( TransactionListFailure value)?  failure,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TransactionListState value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _TransactionListState() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TransactionListState value)  $default,){
+final _that = this;
+switch (_that) {
+case _TransactionListState():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TransactionListState value)?  $default,){
+final _that = this;
+switch (_that) {
+case _TransactionListState() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TransactionType? type,  int? categoryId,  List<CategoryEntity> categories,  TransactionListView view)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _TransactionListState() when $default != null:
+return $default(_that.type,_that.categoryId,_that.categories,_that.view);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TransactionType? type,  int? categoryId,  List<CategoryEntity> categories,  TransactionListView view)  $default,) {final _that = this;
+switch (_that) {
+case _TransactionListState():
+return $default(_that.type,_that.categoryId,_that.categories,_that.view);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TransactionType? type,  int? categoryId,  List<CategoryEntity> categories,  TransactionListView view)?  $default,) {final _that = this;
+switch (_that) {
+case _TransactionListState() when $default != null:
+return $default(_that.type,_that.categoryId,_that.categories,_that.view);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _TransactionListState extends TransactionListState {
+  const _TransactionListState({this.type, this.categoryId,  List<CategoryEntity> categories = const [], this.view = const TransactionListView.loading()}): _categories = categories,super._();
+  
+
+/// Null shows both income and expenses.
+@override final  TransactionType? type;
+/// Null shows every category.
+@override final  int? categoryId;
+/// All categories, archived included, for labels and filter choices.
+ final  List<CategoryEntity> _categories;
+/// All categories, archived included, for labels and filter choices.
+@override@JsonKey() List<CategoryEntity> get categories {
+  if (_categories is EqualUnmodifiableListView) return _categories;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_categories);
+}
+
+@override@JsonKey() final  TransactionListView view;
+
+/// Create a copy of TransactionListState
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$TransactionListStateCopyWith<_TransactionListState> get copyWith => __$TransactionListStateCopyWithImpl<_TransactionListState>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransactionListState&&(identical(other.type, type) || other.type == type)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&const DeepCollectionEquality().equals(other.categories, _categories)&&(identical(other.view, view) || other.view == view));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,type,categoryId,const DeepCollectionEquality().hash(_categories),view);
+}
+
+@override
+String toString() {
+    return 'TransactionListState(type: $type, categoryId: $categoryId, categories: $categories, view: $view)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$TransactionListStateCopyWith<$Res> implements $TransactionListStateCopyWith<$Res> {
+  factory _$TransactionListStateCopyWith(_TransactionListState value, $Res Function(_TransactionListState) _then) = __$TransactionListStateCopyWithImpl;
+@override @useResult
+$Res call({
+ TransactionType? type, int? categoryId, List<CategoryEntity> categories, TransactionListView view
+});
+
+
+@override $TransactionListViewCopyWith<$Res> get view;
+
+}
+/// @nodoc
+class __$TransactionListStateCopyWithImpl<$Res>
+    implements _$TransactionListStateCopyWith<$Res> {
+  __$TransactionListStateCopyWithImpl(this._self, this._then);
+
+  final _TransactionListState _self;
+  final $Res Function(_TransactionListState) _then;
+
+/// Create a copy of TransactionListState
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? type = freezed,Object? categoryId = freezed,Object? categories = null,Object? view = null,}) {
+  return _then(_TransactionListState(
+type: freezed == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as TransactionType?,categoryId: freezed == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
+as int?,categories: null == categories ? _self._categories : categories // ignore: cast_nullable_to_non_nullable
+as List<CategoryEntity>,view: null == view ? _self.view : view // ignore: cast_nullable_to_non_nullable
+as TransactionListView,
+  ));
+}
+
+/// Create a copy of TransactionListState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TransactionListViewCopyWith<$Res> get view {
+  
+  return $TransactionListViewCopyWith<$Res>(_self.view, (value) {
+    return _then(_self.copyWith(view: value));
+  });
+}
+}
+
+/// @nodoc
+mixin _$TransactionListView {
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TransactionListView);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'TransactionListView()';
+}
+
+
+}
+
+/// @nodoc
+class $TransactionListViewCopyWith<$Res>  {
+$TransactionListViewCopyWith(TransactionListView _, $Res Function(TransactionListView) __);
+}
+
+
+/// Adds pattern-matching-related methods to [TransactionListView].
+extension TransactionListViewPatterns on TransactionListView {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( TransactionListLoading value)?  loading,TResult Function( TransactionListEmpty value)?  empty,TResult Function( TransactionListLoaded value)?  loaded,TResult Function( TransactionListFailure value)?  failure,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case TransactionListLoading() when loading != null:
-return loading(_that);case TransactionListLoaded() when loaded != null:
+return loading(_that);case TransactionListEmpty() when empty != null:
+return empty(_that);case TransactionListLoaded() when loaded != null:
 return loaded(_that);case TransactionListFailure() when failure != null:
 return failure(_that);case _:
   return orElse();
@@ -80,11 +385,12 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( TransactionListLoading value)  loading,required TResult Function( TransactionListLoaded value)  loaded,required TResult Function( TransactionListFailure value)  failure,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( TransactionListLoading value)  loading,required TResult Function( TransactionListEmpty value)  empty,required TResult Function( TransactionListLoaded value)  loaded,required TResult Function( TransactionListFailure value)  failure,}){
 final _that = this;
 switch (_that) {
 case TransactionListLoading():
-return loading(_that);case TransactionListLoaded():
+return loading(_that);case TransactionListEmpty():
+return empty(_that);case TransactionListLoaded():
 return loaded(_that);case TransactionListFailure():
 return failure(_that);}
 }
@@ -100,11 +406,12 @@ return failure(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( TransactionListLoading value)?  loading,TResult? Function( TransactionListLoaded value)?  loaded,TResult? Function( TransactionListFailure value)?  failure,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( TransactionListLoading value)?  loading,TResult? Function( TransactionListEmpty value)?  empty,TResult? Function( TransactionListLoaded value)?  loaded,TResult? Function( TransactionListFailure value)?  failure,}){
 final _that = this;
 switch (_that) {
 case TransactionListLoading() when loading != null:
-return loading(_that);case TransactionListLoaded() when loaded != null:
+return loading(_that);case TransactionListEmpty() when empty != null:
+return empty(_that);case TransactionListLoaded() when loaded != null:
 return loaded(_that);case TransactionListFailure() when failure != null:
 return failure(_that);case _:
   return null;
@@ -123,10 +430,11 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<TransactionDay> days,  TransactionTotals totals)?  loaded,TResult Function( String message)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( bool filtered)?  empty,TResult Function( List<TransactionDay> days,  TransactionTotals totals)?  loaded,TResult Function( String message)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case TransactionListLoading() when loading != null:
-return loading();case TransactionListLoaded() when loaded != null:
+return loading();case TransactionListEmpty() when empty != null:
+return empty(_that.filtered);case TransactionListLoaded() when loaded != null:
 return loaded(_that.days,_that.totals);case TransactionListFailure() when failure != null:
 return failure(_that.message);case _:
   return orElse();
@@ -146,10 +454,11 @@ return failure(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<TransactionDay> days,  TransactionTotals totals)  loaded,required TResult Function( String message)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( bool filtered)  empty,required TResult Function( List<TransactionDay> days,  TransactionTotals totals)  loaded,required TResult Function( String message)  failure,}) {final _that = this;
 switch (_that) {
 case TransactionListLoading():
-return loading();case TransactionListLoaded():
+return loading();case TransactionListEmpty():
+return empty(_that.filtered);case TransactionListLoaded():
 return loaded(_that.days,_that.totals);case TransactionListFailure():
 return failure(_that.message);}
 }
@@ -165,10 +474,11 @@ return failure(_that.message);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<TransactionDay> days,  TransactionTotals totals)?  loaded,TResult? Function( String message)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( bool filtered)?  empty,TResult? Function( List<TransactionDay> days,  TransactionTotals totals)?  loaded,TResult? Function( String message)?  failure,}) {final _that = this;
 switch (_that) {
 case TransactionListLoading() when loading != null:
-return loading();case TransactionListLoaded() when loaded != null:
+return loading();case TransactionListEmpty() when empty != null:
+return empty(_that.filtered);case TransactionListLoaded() when loaded != null:
 return loaded(_that.days,_that.totals);case TransactionListFailure() when failure != null:
 return failure(_that.message);case _:
   return null;
@@ -181,7 +491,7 @@ return failure(_that.message);case _:
 /// @nodoc
 
 
-class TransactionListLoading implements TransactionListState {
+class TransactionListLoading implements TransactionListView {
   const TransactionListLoading();
   
 
@@ -201,7 +511,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-    return 'TransactionListState.loading()';
+    return 'TransactionListView.loading()';
 }
 
 
@@ -213,7 +523,75 @@ String toString() {
 /// @nodoc
 
 
-class TransactionListLoaded implements TransactionListState {
+class TransactionListEmpty implements TransactionListView {
+  const TransactionListEmpty({required this.filtered});
+  
+
+ final  bool filtered;
+
+/// Create a copy of TransactionListView
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TransactionListEmptyCopyWith<TransactionListEmpty> get copyWith => _$TransactionListEmptyCopyWithImpl<TransactionListEmpty>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TransactionListEmpty&&(identical(other.filtered, filtered) || other.filtered == filtered));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,filtered);
+}
+
+@override
+String toString() {
+    return 'TransactionListView.empty(filtered: $filtered)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TransactionListEmptyCopyWith<$Res> implements $TransactionListViewCopyWith<$Res> {
+  factory $TransactionListEmptyCopyWith(TransactionListEmpty value, $Res Function(TransactionListEmpty) _then) = _$TransactionListEmptyCopyWithImpl;
+@useResult
+$Res call({
+ bool filtered
+});
+
+
+
+
+}
+/// @nodoc
+class _$TransactionListEmptyCopyWithImpl<$Res>
+    implements $TransactionListEmptyCopyWith<$Res> {
+  _$TransactionListEmptyCopyWithImpl(this._self, this._then);
+
+  final TransactionListEmpty _self;
+  final $Res Function(TransactionListEmpty) _then;
+
+/// Create a copy of TransactionListView
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? filtered = null,}) {
+  return _then(TransactionListEmpty(
+filtered: null == filtered ? _self.filtered : filtered // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class TransactionListLoaded implements TransactionListView {
   const TransactionListLoaded({required  List<TransactionDay> days, required this.totals}): _days = days;
   
 
@@ -226,7 +604,7 @@ class TransactionListLoaded implements TransactionListState {
 
  final  TransactionTotals totals;
 
-/// Create a copy of TransactionListState
+/// Create a copy of TransactionListView
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
@@ -247,14 +625,14 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'TransactionListState.loaded(days: $days, totals: $totals)';
+    return 'TransactionListView.loaded(days: $days, totals: $totals)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $TransactionListLoadedCopyWith<$Res> implements $TransactionListStateCopyWith<$Res> {
+abstract mixin class $TransactionListLoadedCopyWith<$Res> implements $TransactionListViewCopyWith<$Res> {
   factory $TransactionListLoadedCopyWith(TransactionListLoaded value, $Res Function(TransactionListLoaded) _then) = _$TransactionListLoadedCopyWithImpl;
 @useResult
 $Res call({
@@ -273,7 +651,7 @@ class _$TransactionListLoadedCopyWithImpl<$Res>
   final TransactionListLoaded _self;
   final $Res Function(TransactionListLoaded) _then;
 
-/// Create a copy of TransactionListState
+/// Create a copy of TransactionListView
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? days = null,Object? totals = null,}) {
   return _then(TransactionListLoaded(
@@ -283,7 +661,7 @@ as TransactionTotals,
   ));
 }
 
-/// Create a copy of TransactionListState
+/// Create a copy of TransactionListView
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -298,13 +676,13 @@ $TransactionTotalsCopyWith<$Res> get totals {
 /// @nodoc
 
 
-class TransactionListFailure implements TransactionListState {
+class TransactionListFailure implements TransactionListView {
   const TransactionListFailure(this.message);
   
 
  final  String message;
 
-/// Create a copy of TransactionListState
+/// Create a copy of TransactionListView
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
@@ -325,14 +703,14 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'TransactionListState.failure(message: $message)';
+    return 'TransactionListView.failure(message: $message)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $TransactionListFailureCopyWith<$Res> implements $TransactionListStateCopyWith<$Res> {
+abstract mixin class $TransactionListFailureCopyWith<$Res> implements $TransactionListViewCopyWith<$Res> {
   factory $TransactionListFailureCopyWith(TransactionListFailure value, $Res Function(TransactionListFailure) _then) = _$TransactionListFailureCopyWithImpl;
 @useResult
 $Res call({
@@ -351,7 +729,7 @@ class _$TransactionListFailureCopyWithImpl<$Res>
   final TransactionListFailure _self;
   final $Res Function(TransactionListFailure) _then;
 
-/// Create a copy of TransactionListState
+/// Create a copy of TransactionListView
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
   return _then(TransactionListFailure(

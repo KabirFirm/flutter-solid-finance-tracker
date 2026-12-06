@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/domain/app_exception.dart';
 import '../../../../core/domain/combine_latest.dart';
 import '../../../../core/domain/money.dart';
 import '../../../../core/domain/transaction_type.dart';
@@ -34,7 +33,9 @@ class BudgetsCubit extends Cubit<BudgetsState> {
   StreamSubscription<BudgetsState>? _subscription;
   YearMonth? _month;
 
+  /// Watches [month]. Asking for the month already shown does nothing.
   void watchMonth(YearMonth month) {
+    if (month == _month) return;
     _month = month;
     unawaited(_subscription?.cancel());
     _subscription =
@@ -43,13 +44,16 @@ class BudgetsCubit extends Cubit<BudgetsState> {
           categories,
         ) {
           final budgeted = {for (final p in progress) p.category.id};
-          return BudgetsState.loaded(
-            progress: progress,
-            unbudgetedCategories: categories
-                .where((c) => c.type == TransactionType.expense)
-                .where((c) => !budgeted.contains(c.id))
-                .toList(),
-          );
+          final unbudgeted = categories
+              .where((c) => c.type == TransactionType.expense)
+              .where((c) => !budgeted.contains(c.id))
+              .toList();
+          return progress.isEmpty
+              ? BudgetsState.empty(unbudgetedCategories: unbudgeted)
+              : BudgetsState.loaded(
+                  progress: progress,
+                  unbudgetedCategories: unbudgeted,
+                );
         }).listen(
           emit,
           onError: (Object error) =>
@@ -79,8 +83,8 @@ class BudgetsCubit extends Cubit<BudgetsState> {
       return skipped == 0
           ? copiedText
           : '$copiedText; skipped $skipped for categories no longer in use';
-    } on AppException catch (error) {
-      return error.message;
+    } catch (error) {
+      return errorMessageOf(error);
     }
   }
 
@@ -88,8 +92,8 @@ class BudgetsCubit extends Cubit<BudgetsState> {
     try {
       await action();
       return null;
-    } on AppException catch (error) {
-      return error.message;
+    } catch (error) {
+      return errorMessageOf(error);
     }
   }
 

@@ -225,7 +225,7 @@ void main() {
     }
 
     expect(find.text('March 2026'), findsOneWidget);
-    expect(find.text('No expenses this month'), findsOneWidget);
+    expect(find.text('Nothing to show yet'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(() async {

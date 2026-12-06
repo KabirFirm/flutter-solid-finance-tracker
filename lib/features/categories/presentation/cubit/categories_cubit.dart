@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/domain/app_exception.dart';
 import '../../../../core/presentation/error_message.dart';
 import '../../domain/entities/category_entity.dart';
 import '../../domain/repositories/category_repository.dart';
 import '../../domain/usecases/delete_category.dart';
 import 'categories_state.dart';
 
-/// Active categories. Saving goes straight to the repository; deleting goes
-/// through [DeleteCategory] because it carries a business rule.
+/// Active categories. Saving goes straight to the repository interface (no
+/// business rule beyond the field checks here); deleting goes through
+/// [DeleteCategory], which owns the archive-or-delete rule.
 class CategoriesCubit extends Cubit<CategoriesState> {
   CategoriesCubit(this._categories, this._deleteCategory)
     : super(const CategoriesState.loading());
@@ -21,10 +21,14 @@ class CategoriesCubit extends Cubit<CategoriesState> {
 
   static const maxNameLength = 30;
 
+  /// Starts watching. Calling it again while watching does nothing.
   void watch() {
-    _subscription?.cancel();
-    _subscription = _categories.watchAll().listen(
-      (categories) => emit(CategoriesState.loaded(categories)),
+    _subscription ??= _categories.watchAll().listen(
+      (categories) => emit(
+        categories.isEmpty
+            ? const CategoriesState.empty()
+            : CategoriesState.loaded(categories),
+      ),
       onError: (Object error) =>
           emit(CategoriesState.failure(errorMessageOf(error))),
     );
@@ -40,8 +44,8 @@ class CategoriesCubit extends Cubit<CategoriesState> {
     try {
       await _categories.save(category.copyWith(name: name));
       return null;
-    } on AppException catch (error) {
-      return error.message;
+    } catch (error) {
+      return errorMessageOf(error);
     }
   }
 
@@ -53,8 +57,8 @@ class CategoriesCubit extends Cubit<CategoriesState> {
         CategoryDeletionResult.archived =>
           '"${category.name}" archived: it is still used, so past records keep it',
       };
-    } on AppException catch (error) {
-      return error.message;
+    } catch (error) {
+      return errorMessageOf(error);
     }
   }
 

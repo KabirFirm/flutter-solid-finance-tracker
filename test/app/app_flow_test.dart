@@ -33,7 +33,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('March 2026'), findsOneWidget);
-    expect(find.text('No expenses this month'), findsOneWidget);
+    expect(find.text('Nothing to show yet'), findsOneWidget);
 
     await tester.tap(find.text('Transactions'));
     await tester.pumpAndSettle();
@@ -62,7 +62,7 @@ void main() {
 
     await tester.tap(find.text('Overview'));
     await tester.pumpAndSettle();
-    expect(find.text('No expenses this month'), findsNothing);
+    expect(find.text('Nothing to show yet'), findsNothing);
     expect(find.textContaining('Groceries'), findsWidgets);
   });
 }

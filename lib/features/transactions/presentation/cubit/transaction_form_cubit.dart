@@ -63,11 +63,11 @@ class TransactionFormCubit extends Cubit<TransactionFormState> {
           description: transaction?.description ?? '',
         ),
       );
-    } on AppException catch (error) {
+    } catch (error) {
       emit(
         state.copyWith(
           status: TransactionFormStatus.editing,
-          errorMessage: error.message,
+          errorMessage: errorMessageOf(error),
         ),
       );
     }

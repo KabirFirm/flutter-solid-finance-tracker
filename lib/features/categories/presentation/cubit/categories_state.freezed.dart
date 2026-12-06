@@ -56,11 +56,12 @@ extension CategoriesStatePatterns on CategoriesState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( CategoriesLoading value)?  loading,TResult Function( CategoriesLoaded value)?  loaded,TResult Function( CategoriesFailure value)?  failure,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( CategoriesLoading value)?  loading,TResult Function( CategoriesEmpty value)?  empty,TResult Function( CategoriesLoaded value)?  loaded,TResult Function( CategoriesFailure value)?  failure,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case CategoriesLoading() when loading != null:
-return loading(_that);case CategoriesLoaded() when loaded != null:
+return loading(_that);case CategoriesEmpty() when empty != null:
+return empty(_that);case CategoriesLoaded() when loaded != null:
 return loaded(_that);case CategoriesFailure() when failure != null:
 return failure(_that);case _:
   return orElse();
@@ -80,11 +81,12 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( CategoriesLoading value)  loading,required TResult Function( CategoriesLoaded value)  loaded,required TResult Function( CategoriesFailure value)  failure,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( CategoriesLoading value)  loading,required TResult Function( CategoriesEmpty value)  empty,required TResult Function( CategoriesLoaded value)  loaded,required TResult Function( CategoriesFailure value)  failure,}){
 final _that = this;
 switch (_that) {
 case CategoriesLoading():
-return loading(_that);case CategoriesLoaded():
+return loading(_that);case CategoriesEmpty():
+return empty(_that);case CategoriesLoaded():
 return loaded(_that);case CategoriesFailure():
 return failure(_that);}
 }
@@ -100,11 +102,12 @@ return failure(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( CategoriesLoading value)?  loading,TResult? Function( CategoriesLoaded value)?  loaded,TResult? Function( CategoriesFailure value)?  failure,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( CategoriesLoading value)?  loading,TResult? Function( CategoriesEmpty value)?  empty,TResult? Function( CategoriesLoaded value)?  loaded,TResult? Function( CategoriesFailure value)?  failure,}){
 final _that = this;
 switch (_that) {
 case CategoriesLoading() when loading != null:
-return loading(_that);case CategoriesLoaded() when loaded != null:
+return loading(_that);case CategoriesEmpty() when empty != null:
+return empty(_that);case CategoriesLoaded() when loaded != null:
 return loaded(_that);case CategoriesFailure() when failure != null:
 return failure(_that);case _:
   return null;
@@ -123,10 +126,11 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<CategoryEntity> categories)?  loaded,TResult Function( String message)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function()?  empty,TResult Function( List<CategoryEntity> categories)?  loaded,TResult Function( String message)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case CategoriesLoading() when loading != null:
-return loading();case CategoriesLoaded() when loaded != null:
+return loading();case CategoriesEmpty() when empty != null:
+return empty();case CategoriesLoaded() when loaded != null:
 return loaded(_that.categories);case CategoriesFailure() when failure != null:
 return failure(_that.message);case _:
   return orElse();
@@ -146,10 +150,11 @@ return failure(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<CategoryEntity> categories)  loaded,required TResult Function( String message)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function()  empty,required TResult Function( List<CategoryEntity> categories)  loaded,required TResult Function( String message)  failure,}) {final _that = this;
 switch (_that) {
 case CategoriesLoading():
-return loading();case CategoriesLoaded():
+return loading();case CategoriesEmpty():
+return empty();case CategoriesLoaded():
 return loaded(_that.categories);case CategoriesFailure():
 return failure(_that.message);}
 }
@@ -165,10 +170,11 @@ return failure(_that.message);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<CategoryEntity> categories)?  loaded,TResult? Function( String message)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function()?  empty,TResult? Function( List<CategoryEntity> categories)?  loaded,TResult? Function( String message)?  failure,}) {final _that = this;
 switch (_that) {
 case CategoriesLoading() when loading != null:
-return loading();case CategoriesLoaded() when loaded != null:
+return loading();case CategoriesEmpty() when empty != null:
+return empty();case CategoriesLoaded() when loaded != null:
 return loaded(_that.categories);case CategoriesFailure() when failure != null:
 return failure(_that.message);case _:
   return null;
@@ -202,6 +208,38 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
     return 'CategoriesState.loading()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class CategoriesEmpty implements CategoriesState {
+  const CategoriesEmpty();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is CategoriesEmpty);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'CategoriesState.empty()';
 }
 
 

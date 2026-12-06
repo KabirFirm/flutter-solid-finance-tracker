@@ -287,6 +287,55 @@ resolves every registration, which would fail on a cycle.
 in feature modules is short and readable, and it avoids another code
 generator.
 
+## Presentation state (Cubits)
+
+One cubit per screen, each with one job:
+
+| Cubit | Job | Depends on |
+|---|---|---|
+| `TransactionListCubit` | the month's transactions, filtered by type and category, grouped by day; delete and undo | `TransactionReader`, `TransactionWriter`, `CategoryReader` |
+| `TransactionFormCubit` | create and edit one transaction | `SaveTransaction`, `TransactionReader`, `CategoryReader`, `Clock` |
+| `CategoriesCubit` | list, add, rename, delete categories | `CategoryRepository`, `DeleteCategory` |
+| `BudgetsCubit` | the month's budgets: set, remove, copy from last month | `WatchBudgetProgress`, `SetBudget`, `CopyBudgetsFromPreviousMonth`, `BudgetRepository`, `CategoryReader` |
+| `DashboardCubit` | the month's report and the six-month trend | `WatchMonthlyReport`, `WatchMonthlyTrend` |
+
+A single `TransactionCubit` is split into a list cubit and a
+form cubit: the two screens share no state, and one cubit doing both would
+mix filtering with field editing.
+
+**Use cases or repositories.** Cubits never see a concrete repository or
+Isar; `test/architecture/presentation_boundary_test.dart` fails if any
+presentation file imports Isar, GetIt or a data-layer file. Where an action
+has business rules (saving a transaction, deleting a category, setting or
+copying a budget, building reports) the cubit calls a use case. Plain reads
+and deletes go to the domain interface directly, because a use case that
+only forwards the call adds a class and a test and protects nothing.
+
+**States.** Every state is an immutable Freezed class. Screen states are
+sealed unions with `loading`, `empty`, `loaded` and `failure` cases, so a
+page `switch`es over them and the compiler rejects a page that forgets one.
+`TransactionListState` keeps the active filters next to a sealed `view`,
+because the filter chips stay on screen while the list loads or fails; its
+empty view says whether filters caused it, so the page can offer "Clear
+filters". The form uses a status enum, because its fields must survive
+every status change.
+
+**Asynchronous errors.** Stream errors become the `failure` state. Actions
+(save, delete, copy) return an error message for a snackbar, or keep the
+form open with the message, instead of throwing. Both go through
+`errorMessageOf`: an `AppException` shows its own message, anything else a
+generic one, so internal error text never reaches the screen.
+
+**No duplicate emissions or reloads.**
+
+* Freezed states have value equality and Cubit skips a state equal to the
+  current one, so an identical database update causes no rebuild.
+* `watchMonth` with the month already shown does nothing; a cubit can be
+  asked again safely after a rebuild.
+* The transaction list watches categories once and replaces only the
+  transaction query when the month or a filter changes; a filter equal to
+  the active one starts no new query.
+
 ## SOLID, class by class
 
 ### Single Responsibility
