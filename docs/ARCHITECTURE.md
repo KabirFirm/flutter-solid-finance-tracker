@@ -421,16 +421,57 @@ overflow fails the test (it already caught one in the budget card).
 
 | Level | Tools | Location |
 |---|---|---|
-| Value objects, rules, aggregator, stream helper | `flutter_test` | `test/core`, `test/features/*/domain` |
-| Use cases | `mocktail` for interactions, fakes for state | `test/features/*/domain` |
-| Cubits | `bloc_test`, fakes | `test/features/*/presentation` |
-| Repository contracts | one suite, two implementations (real Isar in a temp folder + in-memory) | `test/contracts`, `test/data` |
-| Widgets | `MockCubit` | `test/features/transactions/presentation` |
-| End to end | real router and DI, in-memory storage | `test/app` |
-| Architecture | reads domain imports | `test/architecture` |
+| Value objects, rules, calculators, metrics | `flutter_test` | `test/core`, `test/features/*/domain` |
+| Use cases | fakes for state, `mocktail` for interactions | `test/features/*/domain` |
+| Cubits | `bloc_test`, fakes, `mocktail` to inject failures | `test/features/*/presentation` |
+| Repository and usage-checker contracts | one suite, two implementations (real Isar in a temp folder + in-memory) | `test/contracts`, `test/data` |
+| Mappers, storage errors | real Isar | `test/data` |
+| Widgets | `MockCubit`, every screen in every state | `test/features/page_states_test.dart` |
+| Workflows | real router, screens, cubits, use cases and DI; in-memory storage | `test/app/workflows_test.dart`, `app_flow_test.dart` |
+| Real database end to end | startup, seeding, and a database closed under the running app | `test/app/injection_test.dart`, `database_failure_test.dart` |
+| SOLID | new strategies, focused interfaces | `test/solid` |
+| Architecture | reads imports of `lib/` and of the isolated tests | `test/architecture` |
 
-Mocks are used to check that something was called (did `SaveTransaction` skip
-`save` when a rule failed?). Fakes are used to check resulting state.
+Mocks check that something was called (did `SaveTransaction` skip `save`
+when a rule failed?). Fakes check resulting state. Tests assert what a user
+or caller can observe (stored data, emitted states, text on screen), not
+private fields or call order inside a class.
+
+### Mandatory scenarios
+
+| Scenario | Where it is proved |
+|---|---|
+| Adding income / expenses | form cubit tests; workflows "add income" and app flow "add an expense" |
+| Updating | `SaveTransaction` (keeps `createdAt`); form cubit edit; workflow "update" |
+| Deleting | list and details cubits; workflows "delete by swiping, then undo", "search, open details, delete and undo" |
+| Invalid input | rule and validator tests; form cubit; workflow "invalid input" through the real stack |
+| Monthly calculations | `IncomeExpenseCalculator`, `WatchMonthlyTrend`; workflow "monthly filtering" |
+| Category calculations | `CategoryExpenseCalculator` (ranking, shares, archived categories) |
+| Budget limits | `BudgetProgress` (within, over, exactly at the limit); workflow "set a limit" |
+| Empty database | contract "no match gives an empty list"; empty states of every cubit and screen; app start on an empty Isar |
+| Database failures | every Isar operation on a closed database; cubit failure states; `database_failure_test.dart` end to end |
+| Loading and error states | every cubit test; `page_states_test.dart` |
+| Interchangeable implementations | `test/contracts`, run on Isar and in-memory |
+
+### SOLID, as tests
+
+* **SRP:** each calculator, rule, metric and use case has its own test
+  file with no other collaborator than fakes.
+* **OCP:** `test/solid/open_closed_test.dart` registers a metric and a
+  validation rule that exist only in the test; the unchanged workflows use
+  them.
+* **LSP:** the contract suites run every implementation through the same
+  behavioural tests.
+* **ISP:** `test/solid/interface_segregation_test.dart` builds reports,
+  budget progress and rules from reader-only implementations, and
+  `SaveTransaction` from a separate reader and writer.
+* **DIP:** `test/architecture/test_isolation_test.dart` fails if a domain,
+  cubit or SOLID test imports Isar or the data layer, so use cases and
+  cubits provably run on fakes.
+
+Not covered by automated tests: `bootstrap()` and `openAppDatabase()`,
+which need a device (platform locale, app documents folder). Everything
+they call is tested through `initializeApp` on a real database.
 
 ## Overengineering avoided
 

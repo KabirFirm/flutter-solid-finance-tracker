@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/domain/year_month.dart';
 import '../../../../core/presentation/selected_month_cubit.dart';
+import '../../../../core/presentation/show_message.dart';
 import '../../../../core/presentation/widgets/empty_state.dart';
 import '../../../../core/presentation/widgets/failure_view.dart';
 import '../../../../core/presentation/widgets/month_switcher.dart';
@@ -80,7 +81,7 @@ class BudgetsPage extends StatelessWidget {
   Future<void> _copyPreviousMonth(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     final message = await context.read<BudgetsCubit>().copyFromPreviousMonth();
-    messenger.showSnackBar(SnackBar(content: Text(message)));
+    messenger.showMessage(message);
   }
 
   void _addBudget(BuildContext context, List<CategoryEntity> choices) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/domain/transaction_type.dart';
+import '../../../../core/presentation/show_message.dart';
 import '../../../../core/presentation/widgets/category_avatar.dart';
 import '../../../../core/presentation/widgets/empty_state.dart';
 import '../../../../core/presentation/widgets/failure_view.dart';
@@ -110,6 +111,6 @@ class _CategoryTile extends StatelessWidget {
     );
     if (confirmed != true) return;
     final message = await cubit.delete(category);
-    messenger.showSnackBar(SnackBar(content: Text(message)));
+    messenger.showMessage(message);
   }
 }

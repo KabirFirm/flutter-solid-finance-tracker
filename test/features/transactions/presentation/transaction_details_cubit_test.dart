@@ -12,6 +12,8 @@ import '../../../helpers/mocks.dart';
 import '../../../helpers/test_data.dart';
 
 void main() {
+  setUpAll(() => registerFallbackValue(aTransaction()));
+
   late InMemoryTransactionRepository transactions;
   late InMemoryCategoryRepository categories;
   late int groceries;
@@ -108,6 +110,15 @@ void main() {
 
     expect(await cubit.delete(), 'Disk is full.');
     expect(cubit.state, isA<TransactionDetailsLoaded>());
+  });
+
+  test('a failed undo returns the message', () async {
+    final writer = MockTransactionWriter();
+    when(() => writer.save(any()))
+        .thenThrow(const StorageException('Disk is full.'));
+    final cubit = TransactionDetailsCubit(transactions, writer, categories);
+
+    expect(await cubit.restore(aTransaction(id: 1)), 'Disk is full.');
   });
 
   test('the category is null when it is missing', () async {

@@ -32,8 +32,6 @@ abstract class TransactionEntity with _$TransactionEntity {
     required DateTime updatedAt,
   }) = _TransactionEntity;
 
-  bool get isNew => id == null;
-
   /// Positive for income, negative for expenses.
   Money get signedAmount => switch (type) {
     TransactionType.income => amount,

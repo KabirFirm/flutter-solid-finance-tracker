@@ -21,6 +21,4 @@ abstract class CategoryEntity with _$CategoryEntity {
     @Default(false) bool isArchived,
     @Default(false) bool isDefault,
   }) = _CategoryEntity;
-
-  bool get isNew => id == null;
 }

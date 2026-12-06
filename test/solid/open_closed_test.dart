@@ -2,18 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:personal_finance_management/app/di/injection.dart';
+import 'package:personal_finance_management/core/domain/app_exception.dart';
 import 'package:personal_finance_management/core/domain/money.dart';
 import 'package:personal_finance_management/features/dashboard/domain/entities/metric_value.dart';
 import 'package:personal_finance_management/features/dashboard/domain/entities/report_data.dart';
 import 'package:personal_finance_management/features/dashboard/domain/metrics/report_metric.dart';
 import 'package:personal_finance_management/features/dashboard/domain/usecases/watch_monthly_report.dart';
 import 'package:personal_finance_management/features/dashboard/presentation/widgets/metric_tiles.dart';
+import 'package:personal_finance_management/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:personal_finance_management/features/transactions/domain/usecases/save_transaction.dart';
+import 'package:personal_finance_management/features/transactions/domain/validation/transaction_fields.dart';
+import 'package:personal_finance_management/features/transactions/domain/validation/transaction_rule.dart';
+import 'package:personal_finance_management/features/transactions/domain/validation/transaction_validator.dart';
 
-import '../../helpers/fixed_clock.dart';
-import '../../helpers/page_harness.dart';
-import '../../helpers/test_data.dart';
-import '../../helpers/test_injection.dart';
+import '../helpers/fixed_clock.dart';
+import '../helpers/page_harness.dart';
+import '../helpers/test_data.dart';
+import '../helpers/test_injection.dart';
 
 /// A metric written only for this test: the "new strategy". Nothing in
 /// `lib/` knows about it.
@@ -34,9 +39,57 @@ class _LargestExpenseMetric implements ReportMetric {
   }
 }
 
-/// Adding a reporting strategy must not require changing existing code:
-/// only the registration list in the composition root.
+/// A validation rule written only for this test.
+class _NoRoundAmountsRule implements TransactionRule {
+  const _NoRoundAmountsRule();
+
+  @override
+  Future<ValidationIssue?> check(TransactionEntity transaction) async =>
+      transaction.amount.minorUnits % 10000 == 0
+      ? const ValidationIssue(
+          field: TransactionFields.amount,
+          message: 'Round amounts need a receipt.',
+        )
+      : null;
+}
+
+/// Adding a strategy (a report metric, a validation rule) must not require
+/// changing existing code: only the registration list in the composition
+/// root.
 void main() {
+  test(
+    'a new validation rule is enforced by the unchanged SaveTransaction',
+    () async {
+      final sl = GetIt.asNewInstance();
+      final storage = registerInMemoryStorage(sl);
+      registerApplication(
+        sl,
+        locale: 'en_US',
+        clock: FixedClock(DateTime(2026, 3, 31)),
+      );
+      sl
+        ..allowReassignment = true
+        ..registerSingleton<TransactionValidator>(
+          const TransactionValidator([_NoRoundAmountsRule()]),
+        );
+      final category = await storage.categories.save(aCategory());
+      final save = sl<SaveTransaction>();
+
+      await expectLater(
+        save(anInput(categoryId: category, amountMinor: 20000)),
+        throwsA(
+          isA<ValidationException>().having(
+            (e) => e.messageFor(TransactionFields.amount),
+            'amount',
+            'Round amounts need a receipt.',
+          ),
+        ),
+      );
+      expect(await save(anInput(categoryId: category, amountMinor: 1999)), 1);
+      await sl.reset();
+    },
+  );
+
   test('a new metric added to the registration list reaches the report '
       'through the unchanged workflow', () async {
     final sl = GetIt.asNewInstance();

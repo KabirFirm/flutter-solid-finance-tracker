@@ -7,6 +7,7 @@ import '../../../../app/routes.dart';
 import '../../../../core/domain/transaction_type.dart';
 import '../../../../core/presentation/finance_colors.dart';
 import '../../../../core/presentation/money_formatter.dart';
+import '../../../../core/presentation/show_message.dart';
 import '../../../../core/presentation/widgets/category_avatar.dart';
 import '../../../../core/presentation/widgets/empty_state.dart';
 import '../../../../core/presentation/widgets/failure_view.dart';
@@ -86,7 +87,7 @@ class TransactionDetailsPage extends StatelessWidget {
     if (confirmed != true) return;
     final error = await cubit.delete();
     if (error != null) {
-      messenger.showSnackBar(SnackBar(content: Text(error)));
+      messenger.showMessage(error);
     }
   }
 

@@ -4,6 +4,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:personal_finance_management/core/domain/app_exception.dart';
 import 'package:personal_finance_management/core/domain/money.dart';
 import 'package:personal_finance_management/core/domain/transaction_type.dart';
+import 'package:personal_finance_management/features/transactions/domain/entities/transaction_filter.dart';
 import 'package:personal_finance_management/features/transactions/domain/usecases/save_transaction.dart';
 import 'package:personal_finance_management/features/transactions/domain/validation/transaction_fields.dart';
 import 'package:personal_finance_management/features/transactions/domain/validation/transaction_rules.dart';
@@ -190,6 +191,54 @@ void main() {
       expect(saved.amount, const Money(4210));
       expect(saved.description, 'Market');
       expect(saved.createdAt, clock.value);
+    },
+  );
+
+  blocTest<TransactionFormCubit, TransactionFormState>(
+    'income is saved as income on the chosen past date',
+    build: buildCubit,
+    act: (cubit) async {
+      await cubit.load();
+      cubit
+        ..typeChanged(TransactionType.income)
+        ..titleChanged('March salary')
+        ..amountChanged('3000')
+        ..categoryChanged(salary)
+        ..dateChanged(DateTime(2026, 3, 1));
+      await cubit.submit();
+    },
+    verify: (cubit) async {
+      expect(cubit.state.status, TransactionFormStatus.saved);
+      final saved = (await transactions.getById(1))!;
+      expect(saved.type, TransactionType.income);
+      expect(saved.signedAmount, const Money(300000));
+      expect(saved.transactionDate, DateTime(2026, 3, 1));
+    },
+  );
+
+  blocTest<TransactionFormCubit, TransactionFormState>(
+    'a future date is rejected on the date field; changing it clears the error',
+    build: buildCubit,
+    act: (cubit) async {
+      await cubit.load();
+      cubit
+        ..titleChanged('Rent')
+        ..amountChanged('10')
+        ..categoryChanged(groceries)
+        ..dateChanged(DateTime(2026, 3, 16));
+      await cubit.submit();
+      expect(
+        cubit.state.fieldErrors[TransactionFields.transactionDate],
+        isNotNull,
+      );
+      cubit.dateChanged(DateTime(2026, 3, 15));
+    },
+    verify: (cubit) async {
+      expect(cubit.state.fieldErrors, isEmpty);
+      expect(
+        await transactions.watch(TransactionFilter.month(march2026)).first,
+        isEmpty,
+      );
     },
   );
 
