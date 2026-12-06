@@ -1,0 +1,119 @@
+
+# ==============================
+# Flutter / Dart
+# ==============================
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.metadata
+
+# Generated plugin registrant (platform-specific)
+# Keep generated source files such as *.freezed.dart and *.g.dart committed.
+
+# ==============================
+# IDEs and editors
+# ==============================
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+*.swp
+*.swo
+*~
+
+# ==============================
+# Android
+# ==============================
+android/.gradle/
+android/local.properties
+android/**/GeneratedPluginRegistrant.java
+android/key.properties
+android/*.jks
+android/*.keystore
+android/captures/
+android/app/debug/
+android/app/profile/
+android/app/release/
+
+# ==============================
+# iOS
+# ==============================
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/.last_build_id
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Runner/GeneratedPluginRegistrant.*
+ios/Runner.xcworkspace/
+ios/Flutter/ephemeral/
+
+# ==============================
+# macOS
+# ==============================
+macos/Pods/
+macos/Flutter/GeneratedPluginRegistrant.swift
+macos/Flutter/ephemeral/
+
+# ==============================
+# Windows
+# ==============================
+windows/flutter/ephemeral/
+windows/flutter/generated_plugin_registrant.cc
+windows/flutter/generated_plugins.cmake
+
+# ==============================
+# Linux
+# ==============================
+linux/flutter/ephemeral/
+linux/flutter/generated_plugin_registrant.cc
+linux/flutter/generated_plugins.cmake
+
+# ==============================
+# Web
+# ==============================
+web/canvaskit/
+
+# ==============================
+# Logs and temporary files
+# ==============================
+*.log
+*.tmp
+*.temp
+*.bak
+*.old
+.DS_Store
+Thumbs.db
+
+# ==============================
+# Environment and secrets
+# ==============================
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Certificates, signing keys and credentials
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+secrets/
+credentials/
+
+# ==============================
+# Coverage and test output
+# ==============================
+coverage/
+test-results/
+
+# Isar core library downloaded by tests, and local database files
+libisar*
+*.isar
+*.isar.lock

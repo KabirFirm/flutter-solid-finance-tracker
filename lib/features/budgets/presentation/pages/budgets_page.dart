@@ -1,0 +1,90 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/domain/year_month.dart';
+import '../../../../core/presentation/selected_month_cubit.dart';
+import '../../../../core/presentation/widgets/empty_state.dart';
+import '../../../../core/presentation/widgets/failure_view.dart';
+import '../../../../core/presentation/widgets/month_switcher.dart';
+import '../../domain/entities/budget_progress.dart';
+import '../cubit/budgets_cubit.dart';
+import '../cubit/budgets_state.dart';
+import '../widgets/budget_card.dart';
+import '../widgets/budget_editor_dialog.dart';
+
+class BudgetsPage extends StatelessWidget {
+  const BudgetsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<SelectedMonthCubit, YearMonth>(
+      listener: (context, month) =>
+          context.read<BudgetsCubit>().watchMonth(month),
+      child: BlocBuilder<BudgetsCubit, BudgetsState>(
+        builder: (context, state) => Scaffold(
+          appBar: AppBar(
+            title: const Text('Budgets'),
+            bottom: const MonthSwitcher(),
+          ),
+          floatingActionButton: switch (state) {
+            BudgetsLoaded(:final unbudgetedCategories)
+                when unbudgetedCategories.isNotEmpty =>
+              FloatingActionButton.extended(
+                heroTag: null,
+                onPressed: () => _addBudget(context, state),
+                icon: const Icon(Icons.add),
+                label: const Text('Add'),
+              ),
+            _ => null,
+          },
+          body: switch (state) {
+            BudgetsLoading() => const Center(
+              child: CircularProgressIndicator(),
+            ),
+            BudgetsFailure(:final message) => FailureView(message),
+            BudgetsLoaded(:final progress) when progress.isEmpty =>
+              const EmptyState(
+                icon: Icons.savings_outlined,
+                title: 'No budgets yet',
+                message: 'Set a monthly limit for a category to track it here.',
+              ),
+            BudgetsLoaded(:final progress) => ListView(
+              padding: const EdgeInsets.only(top: 8, bottom: 96),
+              children: [
+                for (final item in progress)
+                  BudgetCard(
+                    progress: item,
+                    onTap: () => _editBudget(context, item),
+                  ),
+              ],
+            ),
+          },
+        ),
+      ),
+    );
+  }
+
+  void _addBudget(BuildContext context, BudgetsLoaded state) {
+    final cubit = context.read<BudgetsCubit>();
+    showDialog<void>(
+      context: context,
+      builder: (_) => BudgetEditorDialog(
+        choices: state.unbudgetedCategories,
+        onSave: cubit.setLimit,
+      ),
+    );
+  }
+
+  void _editBudget(BuildContext context, BudgetProgress progress) {
+    final cubit = context.read<BudgetsCubit>();
+    showDialog<void>(
+      context: context,
+      builder: (_) => BudgetEditorDialog(
+        category: progress.category,
+        initialLimit: progress.limit,
+        onSave: cubit.setLimit,
+        onRemove: () => cubit.remove(progress.category.id!),
+      ),
+    );
+  }
+}
