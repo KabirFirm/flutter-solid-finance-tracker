@@ -1,3 +1,5 @@
+<img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="App icon" width="96">
+
 # Personal Finance Tracker
 
 An offline Flutter app for tracking income, expenses and monthly budgets,
@@ -109,6 +111,7 @@ test/
   architecture/ solid/              structural and SOLID tests
   core/ features/ data/ app/        unit, cubit, widget, data and workflow tests
 tool/screenshots_test.dart          renders docs/screenshots
+tool/generate_app_icon.py           draws the Android and iOS launcher icons
 docs/                               architecture, SOLID, database, testing, decisions
 ```
 
