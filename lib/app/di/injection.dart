@@ -14,7 +14,8 @@ import 'modules/transactions_module.dart';
 ///
 /// 1. database
 /// 2. data sources: none. Repositories query Isar directly (see
-///    docs/ARCHITECTURE.md, "No separate data-source classes")
+///    docs/architectural-decisions.md, "Where abstractions were intentionally
+///    avoided")
 /// 3. repositories, registered against their domain interfaces
 /// 4. domain: repository views, validation, metrics, use cases
 /// 5. cubits (factories)

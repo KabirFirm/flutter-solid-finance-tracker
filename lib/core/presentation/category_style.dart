@@ -40,4 +40,17 @@ abstract final class CategoryStyle {
   ];
 
   static IconData iconFor(String key) => icons[key] ?? Icons.category_outlined;
+
+  /// The icon colour for a category colour: shifted towards the theme's
+  /// text colour so every palette colour keeps 3:1 contrast against its
+  /// tinted circle (checked by `category_style_test.dart`). Stored colours
+  /// stay as chosen; only the drawing adapts.
+  static Color foregroundFor(Color color, Brightness brightness) =>
+      switch (brightness) {
+        Brightness.light => Color.lerp(color, Colors.black, 0.25)!,
+        Brightness.dark => Color.lerp(color, Colors.white, 0.5)!,
+      };
+
+  /// The tinted circle behind a category icon.
+  static Color backgroundFor(Color color) => color.withValues(alpha: 0.15);
 }

@@ -19,8 +19,12 @@ class CategoryAvatar extends StatelessWidget {
     final color = Color(colorValue);
     return CircleAvatar(
       radius: radius,
-      backgroundColor: color.withValues(alpha: 0.15),
-      child: Icon(CategoryStyle.iconFor(iconKey), color: color, size: radius),
+      backgroundColor: CategoryStyle.backgroundFor(color),
+      child: Icon(
+        CategoryStyle.iconFor(iconKey),
+        color: CategoryStyle.foregroundFor(color, Theme.of(context).brightness),
+        size: radius,
+      ),
     );
   }
 }
