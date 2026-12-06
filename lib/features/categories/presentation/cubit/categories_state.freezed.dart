@@ -123,7 +123,7 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<Category> categories)?  loaded,TResult Function( String message)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<CategoryEntity> categories)?  loaded,TResult Function( String message)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case CategoriesLoading() when loading != null:
 return loading();case CategoriesLoaded() when loaded != null:
@@ -146,7 +146,7 @@ return failure(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<Category> categories)  loaded,required TResult Function( String message)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<CategoryEntity> categories)  loaded,required TResult Function( String message)  failure,}) {final _that = this;
 switch (_that) {
 case CategoriesLoading():
 return loading();case CategoriesLoaded():
@@ -165,7 +165,7 @@ return failure(_that.message);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<Category> categories)?  loaded,TResult? Function( String message)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<CategoryEntity> categories)?  loaded,TResult? Function( String message)?  failure,}) {final _that = this;
 switch (_that) {
 case CategoriesLoading() when loading != null:
 return loading();case CategoriesLoaded() when loaded != null:
@@ -214,11 +214,11 @@ String toString() {
 
 
 class CategoriesLoaded implements CategoriesState {
-  const CategoriesLoaded( List<Category> categories): _categories = categories;
+  const CategoriesLoaded( List<CategoryEntity> categories): _categories = categories;
   
 
- final  List<Category> _categories;
- List<Category> get categories {
+ final  List<CategoryEntity> _categories;
+ List<CategoryEntity> get categories {
   if (_categories is EqualUnmodifiableListView) return _categories;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_categories);
@@ -257,7 +257,7 @@ abstract mixin class $CategoriesLoadedCopyWith<$Res> implements $CategoriesState
   factory $CategoriesLoadedCopyWith(CategoriesLoaded value, $Res Function(CategoriesLoaded) _then) = _$CategoriesLoadedCopyWithImpl;
 @useResult
 $Res call({
- List<Category> categories
+ List<CategoryEntity> categories
 });
 
 
@@ -277,7 +277,7 @@ class _$CategoriesLoadedCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') $Res call({Object? categories = null,}) {
   return _then(CategoriesLoaded(
 null == categories ? _self._categories : categories // ignore: cast_nullable_to_non_nullable
-as List<Category>,
+as List<CategoryEntity>,
   ));
 }
 

@@ -1,25 +1,30 @@
-import 'package:personal_finance_management/features/budgets/domain/entities/budget.dart';
+import 'package:personal_finance_management/core/domain/year_month.dart';
+import 'package:personal_finance_management/features/budgets/domain/entities/budget_entity.dart';
 import 'package:personal_finance_management/features/budgets/domain/repositories/budget_repository.dart';
 
 import 'in_memory_store.dart';
 
 class InMemoryBudgetRepository implements BudgetRepository {
-  // Keyed by category id, which is the budget's natural key.
-  final _store = InMemoryStore<Budget>();
+  // Keyed by (category, month), the budget's natural key.
+  final _budgets = <(int, YearMonth), BudgetEntity>{};
+  final _store = InMemoryStore<void>();
 
   @override
-  Stream<List<Budget>> watchAll() =>
-      _store.watch(() => _store.items.values.toList());
+  Stream<List<BudgetEntity>> watchForMonth(YearMonth month) => _store.watch(
+    () => _budgets.values.where((budget) => budget.month == month).toList(),
+  );
 
   @override
-  Future<void> upsert(Budget budget) async {
-    _store
-      ..items[budget.categoryId] = budget
-      ..notify();
+  Future<void> upsert(BudgetEntity budget) async {
+    _budgets[(budget.categoryId, budget.month)] = budget;
+    _store.notify();
   }
 
   @override
-  Future<void> deleteForCategory(int categoryId) async {
-    if (_store.items.remove(categoryId) != null) _store.notify();
+  Future<void> delete({
+    required int categoryId,
+    required YearMonth month,
+  }) async {
+    if (_budgets.remove((categoryId, month)) != null) _store.notify();
   }
 }

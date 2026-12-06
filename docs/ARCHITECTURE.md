@@ -11,8 +11,8 @@ An offline, single-user, single-currency finance tracker.
 |---|---|
 | Transactions | Add, edit and delete income or expenses. The list is grouped by day for the selected month. Swipe to delete, with Undo. |
 | Categories | Default categories are created on first run; custom ones can be added. Deleting a category that is in use archives it instead. |
-| Budgets | One monthly limit per expense category, with progress and an over-budget warning. |
-| Overview | Income, expenses and balance for the month; spending by category (pie chart); the last 6 months (bar chart). |
+| Budgets | A limit per expense category **per month**, with progress, an over-budget warning, and "copy last month's budgets". |
+| Overview | Income, expenses and balance; savings rate, average daily spending and budgets over limit; spending by category (pie chart); the last 6 months (bar chart). |
 
 **Out of scope on purpose:** accounts, transfers, recurring transactions,
 multi-currency, export, sync. Each could be added as a new feature folder
@@ -77,21 +77,27 @@ presentation ──▶ domain ◀── data
 |---|---|
 | `Money` | An integer amount in minor units (cents). Never a `double` for arithmetic; `major` is for display only. |
 | `YearMonth`, `DateRange` | Ranges include the start and exclude the end. |
-| `TransactionEntity` | The amount is always positive; `type` gives the direction and `signedAmount` applies the sign. |
-| `Category` | Stores `iconKey` (String) and `colorValue` (int) rather than Flutter types. Can be archived. |
-| `Budget` | `categoryId` + `limit`. The category id is the natural key, so there is no separate id. The limit applies to every month. |
-| `TransactionTotals`, `MonthlyReport`, `CategorySpending`, `MonthlyTrendPoint`, `BudgetProgress` | Calculated read models, never stored. |
+| `TransactionEntity` | id, title, amount, type, categoryId, description, transactionDate, createdAt, updatedAt. The amount is always positive; `type` gives the direction and `signedAmount` applies the sign. |
+| `TransactionInput` | What the user submits. It has no timestamps: `SaveTransaction` sets them, so callers cannot forge them. |
+| `CategoryEntity` | Stores `iconKey` (String) and `colorValue` (int) rather than Flutter types. Can be archived. |
+| `BudgetEntity` | `categoryId` + `month` (`YearMonth`) + `monthlyLimit`. (category, month) is the natural key, so there is no separate id. |
+| `TransactionTotals`, `CategoryExpense`, `BudgetProgress`, `MonthlyReport`, `MonthlyTrendPoint`, `MetricValue` | Calculated read models, never stored. |
+| `AppException` | Sealed: `ValidationException` (a list of `ValidationIssue`s, each tied to a field), `NotFoundException`, `StorageException`. |
 
 ## Repository contracts
 
 ```dart
-TransactionReader   { watchInRange(DateRange); getById(int); }
-TransactionWriter   { save(TransactionEntity) -> int; delete(int); }
+TransactionReader    { watchInRange(DateRange); getById(int); }
+TransactionWriter    { save(TransactionEntity) -> int; delete(int); }
 TransactionRepository implements TransactionReader, TransactionWriter
-CategoryRepository  { watchAll({includeArchived}); getById; save; archive; delete; }
-CategoryUsageChecker{ isCategoryInUse(int); }      // port owned by categories
-BudgetRepository    { watchAll(); upsert(Budget); deleteForCategory(int); }
+CategoryReader       { watchAll({includeArchived}); getById(int); }
+CategoryRepository   implements CategoryReader { save; archive; delete; }
+CategoryUsageChecker { isCategoryInUse(int); }     // port owned by categories
+BudgetReader         { watchForMonth(YearMonth); }
+BudgetRepository     implements BudgetReader { upsert(BudgetEntity); delete(categoryId, month); }
 ```
+
+Validation rules and reports depend only on the `*Reader` interfaces.
 
 The ordering, range edges, upsert rules and "emit immediately, then on every
 change" are documented on each interface. Shared suites in `test/contracts/`
@@ -106,23 +112,45 @@ category or a budget).
 
 | Use case | Reason |
 |---|---|
-| `SaveTransaction` | Runs a list of `TransactionRule`s, then saves. |
+| `SaveTransaction` | Trims the input, sets `createdAt` (kept on update) and `updatedAt` from `Clock`, validates, then saves. |
 | `DeleteCategory` | Archives the category if any `CategoryUsageChecker` reports it in use, otherwise deletes it. |
-| `WatchMonthlyReport` | Combines transactions and categories into totals and per-category spending. |
+| `SetBudget` | The limit must be positive and the category must be an active expense category. |
+| `CopyBudgetsFromPreviousMonth` | Copies last month's budgets into a month, keeping any already set. Each copy goes through `SetBudget`, so budgets for categories since archived or deleted are skipped and counted. |
+| `WatchMonthlyReport` | Combines transactions, categories and budgets into totals, per-category spending and every registered `ReportMetric`. |
 | `WatchMonthlyTrend` | Totals for each of the last N months. |
-| `WatchBudgetProgress` | Combines budgets, categories and the month's spending. |
+| `WatchBudgetProgress` | Combines the month's budgets, categories and spending. |
 
-The arithmetic is in `TransactionAggregator`, a pure class shared by the
-dashboard and budgets. Use cases are plain callable classes with no
-`UseCase<T, Params>` base class.
+Use cases are plain callable classes with no `UseCase<T, Params>` base class.
+
+### Validation, calculations and reporting are separate (SRP)
+
+* **Validation:** each `TransactionRule` checks one thing (`TitleRule`,
+  `PositiveAmountRule`, `DescriptionLengthRule`, `NotInFutureRule`,
+  `CategoryMatchesTypeRule`, `ActiveCategoryRule`) and returns a
+  `ValidationIssue` or null. `ActiveCategoryRule` keeps archived categories
+  from receiving new entries, while an existing entry may keep the archived
+  category it already has.
+  `TransactionValidator` runs all of them and throws one
+  `ValidationException` listing every problem, so the form marks every bad
+  field at once.
+* **Calculations:** these are pure classes with no I/O.
+  `IncomeExpenseCalculator` (totals, monthly totals),
+  `CategoryExpenseCalculator` (per-category totals and shares) and
+  `BudgetUtilizationCalculator` (limit vs spent). Money is always an integer
+  number of minor units.
+* **Reporting:** a `ReportMetric` is a strategy, `evaluate(ReportData) ->
+  MetricValue`. `WatchMonthlyReport` builds one `ReportData` snapshot per
+  change and evaluates every registered metric. `MetricValue` is sealed
+  (money, ratio, count, not available), so the screen renders any metric
+  generically.
 
 ## Database (Isar)
 
 | Collection | Fields | Indexes |
 |---|---|---|
-| `TransactionModel` | id, amountMinor, type (by name), categoryId, date, note | `categoryId`, `date` |
+| `TransactionModel` | id, title, amountMinor, type (by name), categoryId, description, transactionDate, createdAt, updatedAt | `categoryId`, `transactionDate` |
 | `CategoryModel` | id, name, type, iconKey, colorValue, isArchived, isDefault | `isArchived` |
-| `BudgetModel` | id, categoryId, limitMinor | `categoryId` unique + replace (so `put` is an upsert) |
+| `BudgetModel` | id, categoryId, monthKey (`yyyymm`), limitMinor | (`categoryId`, `monthKey`) unique + replace (so `put` is an upsert); `monthKey` |
 
 * **Plain `int` foreign keys, not `IsarLink`.** Links load lazily and are
   awkward to map and fake. Nothing in the database enforces the reference;
@@ -152,16 +180,19 @@ avoids another code generator.
 ## SOLID, class by class
 
 ### Single Responsibility
-* `SaveTransaction` enforces rules and saves. `TransactionFormCubit` only turns
-  form text into values; `TransactionFormPage` only renders.
-* `TransactionAggregator` does arithmetic; the `Watch*` use cases only connect
-  streams to it.
+* Rules check, `TransactionValidator` collects, `SaveTransaction` orchestrates
+  (timestamps, normalisation, save). `TransactionFormCubit` only turns form
+  text into values; `TransactionFormPage` only renders.
+* The calculators do arithmetic; the `Watch*` use cases only connect streams
+  to them.
 * `TransactionModel` is the storage shape; `MoneyFormatter` only formats.
 
 ### Open/Closed
-* `SaveTransaction(writer, List<TransactionRule>)`: adding a rule
-  (`PositiveAmountRule`, `NotInFutureRule`, `CategoryMatchesTypeRule`, …) is a
-  new class plus one line in DI. The use case never changes.
+* **Reporting:** a new overview figure is a new `ReportMetric` class plus one
+  line in the DI list. `WatchMonthlyReport` and `MetricTiles` never change. A
+  test adds a metric that exists only in the test to prove it.
+* **Validation:** `TransactionValidator(List<TransactionRule>)`: a new rule is
+  a new class plus one line in DI.
 * `DeleteCategory(repository, List<CategoryUsageChecker>)`: a future feature
   that references categories adds its own checker.
 * **Closed on purpose:** `TransactionType` and the sealed `AppException` and
@@ -177,14 +208,15 @@ avoids another code generator.
   same.
 
 ### Interface Segregation
-* `WatchMonthlyReport`, `WatchMonthlyTrend` and `WatchBudgetProgress` depend on
-  `TransactionReader`, so they cannot write. `SaveTransaction` depends on
-  `TransactionWriter` only.
+* Reporting and progress (`WatchMonthlyReport`, `WatchMonthlyTrend`,
+  `WatchBudgetProgress`) and the validation rules depend on `TransactionReader`,
+  `CategoryReader` and `BudgetReader`, so they cannot write.
+* `SaveTransaction` reads the existing entry (to keep `createdAt`) through
+  `TransactionReader` and writes through `TransactionWriter`.
 * `CategoryUsageChecker` has one method, so a feature exposes "is this
   category used?" and nothing else.
-* **Not applied where it would only be for show:** `CategoryRepository` and
-  `BudgetRepository` are not split, because their clients use most of each
-  interface.
+* **Not applied where it would only be for show:** there is no separate
+  `CategoryWriter` or `BudgetWriter`. The only clients that write also read.
 
 ### Dependency Inversion
 * Use cases depend on interfaces the domain owns; Isar appears only in `data/`
@@ -228,7 +260,7 @@ Mocks are used to check that something was called (did `SaveTransaction` skip
 ## Known limitations
 
 * One currency, taken from the device locale, with two decimal places.
-* A budget applies to every month, so changing its limit changes past months
-  too.
+* Budgets are per month; a new month starts empty until the user sets
+  budgets or copies last month's.
 * If every category is deleted, the defaults are created again on the next
   launch.

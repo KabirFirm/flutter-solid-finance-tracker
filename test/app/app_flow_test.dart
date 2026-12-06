@@ -55,8 +55,11 @@ void main() {
 
     await tester.tap(find.text('Add'));
     await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('titleField')), 'Weekly shop');
     await tester.enterText(find.byKey(const Key('amountField')), '42.50');
     await tester.tap(find.text('Groceries'));
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
@@ -67,7 +70,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: tile, matching: find.text('Groceries')),
+      find.descendant(of: tile, matching: find.text('Weekly shop')),
       findsOneWidget,
     );
 

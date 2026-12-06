@@ -52,7 +52,7 @@ class BudgetCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               LinearProgressIndicator(
-                value: progress.usedRatio.clamp(0, 1),
+                value: progress.utilization.clamp(0, 1),
                 minHeight: 8,
                 borderRadius: BorderRadius.circular(4),
                 color: over ? colors.expense : colors.primary,

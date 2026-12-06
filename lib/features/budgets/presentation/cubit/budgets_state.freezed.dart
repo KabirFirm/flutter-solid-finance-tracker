@@ -123,7 +123,7 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<BudgetProgress> progress,  List<Category> unbudgetedCategories)?  loaded,TResult Function( String message)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<BudgetProgress> progress,  List<CategoryEntity> unbudgetedCategories)?  loaded,TResult Function( String message)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case BudgetsLoading() when loading != null:
 return loading();case BudgetsLoaded() when loaded != null:
@@ -146,7 +146,7 @@ return failure(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<BudgetProgress> progress,  List<Category> unbudgetedCategories)  loaded,required TResult Function( String message)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<BudgetProgress> progress,  List<CategoryEntity> unbudgetedCategories)  loaded,required TResult Function( String message)  failure,}) {final _that = this;
 switch (_that) {
 case BudgetsLoading():
 return loading();case BudgetsLoaded():
@@ -165,7 +165,7 @@ return failure(_that.message);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<BudgetProgress> progress,  List<Category> unbudgetedCategories)?  loaded,TResult? Function( String message)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<BudgetProgress> progress,  List<CategoryEntity> unbudgetedCategories)?  loaded,TResult? Function( String message)?  failure,}) {final _that = this;
 switch (_that) {
 case BudgetsLoading() when loading != null:
 return loading();case BudgetsLoaded() when loaded != null:
@@ -214,7 +214,7 @@ String toString() {
 
 
 class BudgetsLoaded implements BudgetsState {
-  const BudgetsLoaded({required  List<BudgetProgress> progress, required  List<Category> unbudgetedCategories}): _progress = progress,_unbudgetedCategories = unbudgetedCategories;
+  const BudgetsLoaded({required  List<BudgetProgress> progress, required  List<CategoryEntity> unbudgetedCategories}): _progress = progress,_unbudgetedCategories = unbudgetedCategories;
   
 
  final  List<BudgetProgress> _progress;
@@ -225,9 +225,9 @@ class BudgetsLoaded implements BudgetsState {
 }
 
 /// Expense categories that have no budget yet.
- final  List<Category> _unbudgetedCategories;
+ final  List<CategoryEntity> _unbudgetedCategories;
 /// Expense categories that have no budget yet.
- List<Category> get unbudgetedCategories {
+ List<CategoryEntity> get unbudgetedCategories {
   if (_unbudgetedCategories is EqualUnmodifiableListView) return _unbudgetedCategories;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_unbudgetedCategories);
@@ -266,7 +266,7 @@ abstract mixin class $BudgetsLoadedCopyWith<$Res> implements $BudgetsStateCopyWi
   factory $BudgetsLoadedCopyWith(BudgetsLoaded value, $Res Function(BudgetsLoaded) _then) = _$BudgetsLoadedCopyWithImpl;
 @useResult
 $Res call({
- List<BudgetProgress> progress, List<Category> unbudgetedCategories
+ List<BudgetProgress> progress, List<CategoryEntity> unbudgetedCategories
 });
 
 
@@ -287,7 +287,7 @@ class _$BudgetsLoadedCopyWithImpl<$Res>
   return _then(BudgetsLoaded(
 progress: null == progress ? _self._progress : progress // ignore: cast_nullable_to_non_nullable
 as List<BudgetProgress>,unbudgetedCategories: null == unbudgetedCategories ? _self._unbudgetedCategories : unbudgetedCategories // ignore: cast_nullable_to_non_nullable
-as List<Category>,
+as List<CategoryEntity>,
   ));
 }
 

@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import '../../../../core/domain/transaction_type.dart';
 import '../../../../core/presentation/widgets/category_avatar.dart';
 import '../../../../core/presentation/widgets/empty_state.dart';
+import '../../domain/validation/transaction_fields.dart';
+import '../../domain/validation/transaction_rules.dart';
 import '../cubit/transaction_form_cubit.dart';
 import '../cubit/transaction_form_state.dart';
 
@@ -71,14 +73,26 @@ class _Form extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         TextFormField(
+          key: const Key('titleField'),
+          initialValue: state.title,
+          autofocus: !state.isEditing,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(
+            labelText: 'Title',
+            border: const OutlineInputBorder(),
+            errorText: state.errorFor(TransactionFields.title),
+          ),
+          onChanged: cubit.titleChanged,
+        ),
+        const SizedBox(height: 16),
+        TextFormField(
           key: const Key('amountField'),
           initialValue: state.amountText,
-          autofocus: !state.isEditing,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
             labelText: 'Amount',
             border: const OutlineInputBorder(),
-            errorText: state.amountError,
+            errorText: state.errorFor(TransactionFields.amount),
           ),
           onChanged: cubit.amountChanged,
         ),
@@ -105,16 +119,31 @@ class _Form extends StatelessWidget {
                 ),
             ],
           ),
+        if (state.errorFor(TransactionFields.category) case final message?)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              message,
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+          ),
         const SizedBox(height: 16),
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.event_outlined),
-          title: Text(DateFormat.yMMMMEEEEd().format(state.date)),
+          title: Text(DateFormat.yMMMMEEEEd().format(state.transactionDate)),
+          subtitle: switch (state.errorFor(TransactionFields.transactionDate)) {
+            final message? => Text(
+              message,
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+            null => null,
+          },
           trailing: const Icon(Icons.edit_calendar_outlined),
           onTap: () async {
             final picked = await showDatePicker(
               context: context,
-              initialDate: state.date,
+              initialDate: state.transactionDate,
               firstDate: DateTime(2000),
               lastDate: state.latestAllowedDate,
             );
@@ -123,13 +152,15 @@ class _Form extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         TextFormField(
-          initialValue: state.note,
-          maxLength: 120,
-          decoration: const InputDecoration(
-            labelText: 'Note (optional)',
-            border: OutlineInputBorder(),
+          initialValue: state.description,
+          maxLength: DescriptionLengthRule.maxLength,
+          maxLines: null,
+          decoration: InputDecoration(
+            labelText: 'Description (optional)',
+            border: const OutlineInputBorder(),
+            errorText: state.errorFor(TransactionFields.description),
           ),
-          onChanged: cubit.noteChanged,
+          onChanged: cubit.descriptionChanged,
         ),
         if (state.errorMessage case final message?)
           Padding(

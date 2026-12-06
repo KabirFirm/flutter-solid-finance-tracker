@@ -1,42 +1,59 @@
 import '../../../../core/domain/combine_latest.dart';
 import '../../../../core/domain/year_month.dart';
+import '../../../budgets/domain/repositories/budget_repository.dart';
 import '../../../categories/domain/repositories/category_repository.dart';
+import '../../../transactions/domain/calculators/category_expense_calculator.dart';
+import '../../../transactions/domain/calculators/income_expense_calculator.dart';
 import '../../../transactions/domain/repositories/transaction_repository.dart';
-import '../../../transactions/domain/services/transaction_aggregator.dart';
+import '../entities/metric_value.dart';
 import '../entities/monthly_report.dart';
+import '../entities/report_data.dart';
+import '../metrics/report_metric.dart';
 
-/// Live totals and spending-by-category for one month.
+/// Live report for one month: totals, spending by category, and every
+/// registered [ReportMetric].
+///
+/// Reads only: it depends on the reader side of each repository.
 class WatchMonthlyReport {
   WatchMonthlyReport(
     this._transactions,
-    this._categories, [
-    this._aggregator = const TransactionAggregator(),
-  ]);
+    this._categories,
+    this._budgets,
+    this._metrics, {
+    this._totals = const IncomeExpenseCalculator(),
+    this._expenses = const CategoryExpenseCalculator(),
+  });
 
   final TransactionReader _transactions;
-  final CategoryRepository _categories;
-  final TransactionAggregator _aggregator;
+  final CategoryReader _categories;
+  final BudgetReader _budgets;
+  final List<ReportMetric> _metrics;
+  final IncomeExpenseCalculator _totals;
+  final CategoryExpenseCalculator _expenses;
 
-  Stream<MonthlyReport> call(YearMonth month) => combineLatest2(
+  Stream<MonthlyReport> call(YearMonth month) => combineLatest3(
     _transactions.watchInRange(month.range),
-    // Archived categories still label older transactions.
     _categories.watchAll(includeArchived: true),
-    (transactions, categories) {
-      final totals = _aggregator.totals(transactions);
-      final categoriesById = {
-        for (final category in categories) category.id: category,
-      };
-      final spending = [
-        for (final MapEntry(key: categoryId, value: amount)
-            in _aggregator.expensesByCategory(transactions).entries)
-          if (categoriesById[categoryId] case final category?)
-            CategorySpending(
-              category: category,
-              amount: amount,
-              share: amount.ratioOf(totals.expense),
-            ),
-      ]..sort((a, b) => b.amount.compareTo(a.amount));
-      return MonthlyReport(month: month, totals: totals, spending: spending);
+    _budgets.watchForMonth(month),
+    (transactions, categories, budgets) {
+      final data = ReportData(
+        month: month,
+        transactions: transactions,
+        categoriesById: {for (final c in categories) c.id!: c},
+        budgets: budgets,
+      );
+      return MonthlyReport(
+        month: month,
+        totals: _totals.totals(transactions),
+        expensesByCategory: _expenses.breakdown(
+          transactions,
+          data.categoriesById,
+        ),
+        metrics: [
+          for (final metric in _metrics)
+            MetricResult(label: metric.label, value: metric.evaluate(data)),
+        ],
+      );
     },
   );
 }

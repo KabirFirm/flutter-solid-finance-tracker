@@ -1,17 +1,22 @@
-import '../entities/budget.dart';
+import '../../../../core/domain/year_month.dart';
+import '../entities/budget_entity.dart';
 
-/// Stores budgets.
+/// Read access to budgets, used by reports and progress tracking.
 ///
 /// Contract shared by every implementation (checked by
 /// `test/contracts/budget_repository_contract.dart`):
-/// * `watchAll` emits the current list as soon as it is listened to, then
-///   again after every change.
-/// * `upsert` replaces any existing budget for the same category.
-/// * `deleteForCategory` does nothing when the category has no budget.
-abstract interface class BudgetRepository {
-  Stream<List<Budget>> watchAll();
+/// * `watchForMonth` emits that month's budgets as soon as it is listened
+///   to, then again after every change. Order is unspecified.
+abstract interface class BudgetReader {
+  Stream<List<BudgetEntity>> watchForMonth(YearMonth month);
+}
 
-  Future<void> upsert(Budget budget);
+/// Full access.
+///
+/// * `upsert` replaces any budget with the same category and month.
+/// * `delete` does nothing when there is no such budget.
+abstract interface class BudgetRepository implements BudgetReader {
+  Future<void> upsert(BudgetEntity budget);
 
-  Future<void> deleteForCategory(int categoryId);
+  Future<void> delete({required int categoryId, required YearMonth month});
 }

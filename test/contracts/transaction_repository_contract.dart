@@ -13,16 +13,22 @@ void transactionRepositoryContract({
   Future<void> Function()? dispose,
 }) {
   late TransactionRepository repository;
-  final march = DateRange(start: DateTime(2026, 3), end: DateTime(2026, 4));
+  final march = march2026.range;
 
   setUp(() async => repository = await create());
   if (dispose != null) tearDown(dispose);
 
-  test('save assigns an id to a new transaction', () async {
-    final id = await repository.save(aTransaction(note: 'Bread'));
+  test('save stores every field and assigns an id to a new one', () async {
+    final transaction = aTransaction(
+      title: 'Bread',
+      description: 'Sourdough',
+      createdAt: DateTime(2026, 3, 1, 9, 30),
+      updatedAt: DateTime(2026, 3, 2, 10, 45),
+    );
 
-    final stored = await repository.getById(id);
-    expect(stored, aTransaction(id: id, note: 'Bread'));
+    final id = await repository.save(transaction);
+
+    expect(await repository.getById(id), transaction.copyWith(id: id));
   });
 
   test('save with an existing id replaces that transaction', () async {
@@ -48,11 +54,13 @@ void transactionRepositoryContract({
   });
 
   test('watchInRange includes the start and excludes the end', () async {
-    await repository.save(aTransaction(date: DateTime(2026, 2, 28, 23, 59)));
-    final atStart = await repository.save(
-      aTransaction(date: DateTime(2026, 3)),
+    await repository.save(
+      aTransaction(transactionDate: DateTime(2026, 2, 28, 23, 59)),
     );
-    await repository.save(aTransaction(date: DateTime(2026, 4)));
+    final atStart = await repository.save(
+      aTransaction(transactionDate: DateTime(2026, 3)),
+    );
+    await repository.save(aTransaction(transactionDate: DateTime(2026, 4)));
 
     final result = await repository.watchInRange(march).first;
 
@@ -61,13 +69,13 @@ void transactionRepositoryContract({
 
   test('watchInRange lists newest first, then highest id first', () async {
     final older = await repository.save(
-      aTransaction(date: DateTime(2026, 3, 1)),
+      aTransaction(transactionDate: DateTime(2026, 3, 1)),
     );
     final sameDayA = await repository.save(
-      aTransaction(date: DateTime(2026, 3, 9)),
+      aTransaction(transactionDate: DateTime(2026, 3, 9)),
     );
     final sameDayB = await repository.save(
-      aTransaction(date: DateTime(2026, 3, 9)),
+      aTransaction(transactionDate: DateTime(2026, 3, 9)),
     );
 
     final result = await repository.watchInRange(march).first;
@@ -76,10 +84,8 @@ void transactionRepositoryContract({
   });
 
   test('watchInRange emits immediately and again after changes', () async {
-    final emissions = repository.watchInRange(march);
-
     final expectation = expectLater(
-      emissions.map((list) => list.length),
+      repository.watchInRange(march).map((list) => list.length),
       emitsInOrder([0, 1, 0]),
     );
     await pumpEventQueue();
@@ -88,5 +94,12 @@ void transactionRepositoryContract({
     await repository.delete(id);
 
     await expectation;
+  });
+
+  test('a range with no transactions emits an empty list', () async {
+    await repository.save(aTransaction());
+    final empty = DateRange(start: DateTime(2020), end: DateTime(2020, 2));
+
+    expect(await repository.watchInRange(empty).first, isEmpty);
   });
 }

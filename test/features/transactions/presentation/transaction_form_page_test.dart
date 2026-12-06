@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:personal_finance_management/features/transactions/domain/validation/transaction_fields.dart';
 import 'package:personal_finance_management/features/transactions/presentation/cubit/transaction_form_cubit.dart';
 import 'package:personal_finance_management/features/transactions/presentation/cubit/transaction_form_state.dart';
 import 'package:personal_finance_management/features/transactions/presentation/pages/transaction_form_page.dart';
@@ -35,13 +36,17 @@ void main() {
       tester,
       TransactionFormState(
         status: TransactionFormStatus.editing,
-        date: today,
+        transactionDate: today,
         latestAllowedDate: today,
-        amountError: 'Enter an amount such as 12.50',
-        errorMessage: 'Choose a category.',
+        fieldErrors: const {
+          TransactionFields.title: 'Enter a title.',
+          TransactionFields.amount: 'Enter an amount such as 12.50',
+          TransactionFields.category: 'Choose a category.',
+        },
       ),
     );
 
+    expect(find.text('Enter a title.'), findsOneWidget);
     expect(find.text('Enter an amount such as 12.50'), findsOneWidget);
     expect(find.text('Choose a category.'), findsOneWidget);
   });
@@ -52,16 +57,18 @@ void main() {
       tester,
       TransactionFormState(
         status: TransactionFormStatus.editing,
-        date: today,
+        transactionDate: today,
         latestAllowedDate: today,
         categories: [aCategory(id: 1, name: 'Groceries')],
       ),
     );
 
+    await tester.enterText(find.byKey(const Key('titleField')), 'Snack');
     await tester.enterText(find.byKey(const Key('amountField')), '9.99');
     await tester.tap(find.text('Groceries'));
     await tester.tap(find.text('Save'));
 
+    verify(() => cubit.titleChanged('Snack')).called(1);
     verify(() => cubit.amountChanged('9.99')).called(1);
     verify(() => cubit.categoryChanged(1)).called(1);
     verify(() => cubit.submit()).called(1);
@@ -72,7 +79,7 @@ void main() {
       tester,
       TransactionFormState(
         status: TransactionFormStatus.saving,
-        date: today,
+        transactionDate: today,
         latestAllowedDate: today,
       ),
     );

@@ -6,11 +6,11 @@ import '../../../../core/domain/app_exception.dart';
 import '../../../../core/domain/combine_latest.dart';
 import '../../../../core/domain/year_month.dart';
 import '../../../../core/presentation/error_message.dart';
-import '../../../categories/domain/entities/category.dart';
+import '../../../categories/domain/entities/category_entity.dart';
 import '../../../categories/domain/repositories/category_repository.dart';
+import '../../domain/calculators/income_expense_calculator.dart';
 import '../../domain/entities/transaction_entity.dart';
 import '../../domain/repositories/transaction_repository.dart';
-import '../../domain/services/transaction_aggregator.dart';
 import 'transaction_list_state.dart';
 
 /// The month's transactions, grouped by day.
@@ -22,13 +22,13 @@ class TransactionListCubit extends Cubit<TransactionListState> {
     this._reader,
     this._writer,
     this._categories, [
-    this._aggregator = const TransactionAggregator(),
+    this._calculator = const IncomeExpenseCalculator(),
   ]) : super(const TransactionListState.loading());
 
   final TransactionReader _reader;
   final TransactionWriter _writer;
-  final CategoryRepository _categories;
-  final TransactionAggregator _aggregator;
+  final CategoryReader _categories;
+  final IncomeExpenseCalculator _calculator;
   StreamSubscription<TransactionListState>? _subscription;
 
   void watchMonth(YearMonth month) {
@@ -64,13 +64,13 @@ class TransactionListCubit extends Cubit<TransactionListState> {
 
   TransactionListState _toLoadedState(
     List<TransactionEntity> transactions,
-    List<Category> categories,
+    List<CategoryEntity> categories,
   ) {
     final categoriesById = {for (final c in categories) c.id: c};
     // Transactions arrive newest first, so each day's entries are adjacent.
     final itemsByDay = <DateTime, List<TransactionListItem>>{};
     for (final transaction in transactions) {
-      final date = transaction.date;
+      final date = transaction.transactionDate;
       final day = DateTime(date.year, date.month, date.day);
       (itemsByDay[day] ??= []).add(
         TransactionListItem(
@@ -84,7 +84,7 @@ class TransactionListCubit extends Cubit<TransactionListState> {
         for (final MapEntry(key: day, value: items) in itemsByDay.entries)
           TransactionDay(day: day, items: items),
       ],
-      totals: _aggregator.totals(transactions),
+      totals: _calculator.totals(transactions),
     );
   }
 

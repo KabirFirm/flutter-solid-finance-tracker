@@ -17,17 +17,20 @@ class TransactionTile extends StatelessWidget {
     final transaction = item.transaction;
     final category = item.category;
     final colors = Theme.of(context).colorScheme;
-    final note = transaction.note;
+    final description = transaction.description;
+    final categoryName = category?.name ?? 'Unknown category';
     return ListTile(
       onTap: onTap,
       leading: CategoryAvatar(
         iconKey: category?.iconKey ?? 'other',
         colorValue: category?.colorValue ?? colors.outline.toARGB32(),
       ),
-      title: Text(category?.name ?? 'Unknown category'),
-      subtitle: note == null
-          ? null
-          : Text(note, maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: Text(transaction.title),
+      subtitle: Text(
+        description == null ? categoryName : '$categoryName · $description',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
       trailing: Text(
         context.read<MoneyFormatter>().formatSigned(transaction.signedAmount),
         style: Theme.of(context).textTheme.titleSmall

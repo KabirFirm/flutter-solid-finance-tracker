@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/domain/transaction_type.dart';
 import '../../../../core/presentation/widgets/category_avatar.dart';
 import '../../../../core/presentation/widgets/failure_view.dart';
-import '../../domain/entities/category.dart';
+import '../../domain/entities/category_entity.dart';
 import '../cubit/categories_cubit.dart';
 import '../cubit/categories_state.dart';
 import '../widgets/category_editor_sheet.dart';
@@ -54,7 +54,7 @@ class CategoriesPage extends StatelessWidget {
 class _CategoryTile extends StatelessWidget {
   const _CategoryTile({required this.category});
 
-  final Category category;
+  final CategoryEntity category;
 
   @override
   Widget build(BuildContext context) {

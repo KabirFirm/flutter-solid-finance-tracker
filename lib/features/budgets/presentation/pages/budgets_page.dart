@@ -42,12 +42,23 @@ class BudgetsPage extends StatelessWidget {
               child: CircularProgressIndicator(),
             ),
             BudgetsFailure(:final message) => FailureView(message),
-            BudgetsLoaded(:final progress) when progress.isEmpty =>
-              const EmptyState(
-                icon: Icons.savings_outlined,
-                title: 'No budgets yet',
-                message: 'Set a monthly limit for a category to track it here.',
-              ),
+            BudgetsLoaded(:final progress) when progress.isEmpty => Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const EmptyState(
+                  icon: Icons.savings_outlined,
+                  title: 'No budgets this month',
+                  message:
+                      'Set a limit for a category, or start from '
+                      "last month's budgets.",
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => _copyPreviousMonth(context),
+                  icon: const Icon(Icons.content_copy),
+                  label: const Text("Copy last month's budgets"),
+                ),
+              ],
+            ),
             BudgetsLoaded(:final progress) => ListView(
               padding: const EdgeInsets.only(top: 8, bottom: 96),
               children: [
@@ -62,6 +73,12 @@ class BudgetsPage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _copyPreviousMonth(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final message = await context.read<BudgetsCubit>().copyFromPreviousMonth();
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _addBudget(BuildContext context, BudgetsLoaded state) {

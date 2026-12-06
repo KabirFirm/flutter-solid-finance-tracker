@@ -4,13 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/presentation/money_formatter.dart';
 import '../../../../core/presentation/widgets/category_avatar.dart';
-import '../../domain/entities/monthly_report.dart';
+import '../../../transactions/domain/entities/category_expense.dart';
 
 /// Share of the month's expenses per category, with a legend.
 class SpendingPieChart extends StatelessWidget {
   const SpendingPieChart({super.key, required this.spending});
 
-  final List<CategorySpending> spending;
+  final List<CategoryExpense> spending;
 
   @override
   Widget build(BuildContext context) {

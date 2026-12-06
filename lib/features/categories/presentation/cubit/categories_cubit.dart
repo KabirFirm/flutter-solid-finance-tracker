@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/domain/app_exception.dart';
 import '../../../../core/presentation/error_message.dart';
-import '../../domain/entities/category.dart';
+import '../../domain/entities/category_entity.dart';
 import '../../domain/repositories/category_repository.dart';
 import '../../domain/usecases/delete_category.dart';
 import 'categories_state.dart';
@@ -17,7 +17,7 @@ class CategoriesCubit extends Cubit<CategoriesState> {
 
   final CategoryRepository _categories;
   final DeleteCategory _deleteCategory;
-  StreamSubscription<List<Category>>? _subscription;
+  StreamSubscription<List<CategoryEntity>>? _subscription;
 
   static const maxNameLength = 30;
 
@@ -31,7 +31,7 @@ class CategoriesCubit extends Cubit<CategoriesState> {
   }
 
   /// Returns an error message, or null when saved.
-  Future<String?> save(Category category) async {
+  Future<String?> save(CategoryEntity category) async {
     final name = category.name.trim();
     if (name.isEmpty) return 'Enter a name.';
     if (name.length > maxNameLength) {
@@ -46,7 +46,7 @@ class CategoriesCubit extends Cubit<CategoriesState> {
   }
 
   /// Returns the message to show once the category is gone.
-  Future<String> delete(Category category) async {
+  Future<String> delete(CategoryEntity category) async {
     try {
       return switch (await _deleteCategory(category.id!)) {
         CategoryDeletionResult.deleted => '"${category.name}" deleted',

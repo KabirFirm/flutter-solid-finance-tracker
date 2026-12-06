@@ -30,13 +30,22 @@ void main() {
   test('groups the month by day, newest first, with categories', () async {
     final groceries = await categories.save(aCategory(name: 'Groceries'));
     await transactions.save(
-      aTransaction(date: DateTime(2026, 3, 2, 9), categoryId: groceries),
+      aTransaction(
+        transactionDate: DateTime(2026, 3, 2, 9),
+        categoryId: groceries,
+      ),
     );
     await transactions.save(
-      aTransaction(date: DateTime(2026, 3, 9, 8), categoryId: groceries),
+      aTransaction(
+        transactionDate: DateTime(2026, 3, 9, 8),
+        categoryId: groceries,
+      ),
     );
     await transactions.save(
-      aTransaction(date: DateTime(2026, 3, 9, 18), categoryId: groceries),
+      aTransaction(
+        transactionDate: DateTime(2026, 3, 9, 18),
+        categoryId: groceries,
+      ),
     );
 
     cubit.watchMonth(march);
@@ -66,7 +75,9 @@ void main() {
   });
 
   test('switching month replaces the stream', () async {
-    await transactions.save(aTransaction(date: DateTime(2026, 4, 1)));
+    await transactions.save(
+      aTransaction(transactionDate: DateTime(2026, 4, 1)),
+    );
 
     cubit.watchMonth(march);
     expect((await loadedState()).days, isEmpty);

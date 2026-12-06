@@ -6,15 +6,16 @@ import '../../../../core/domain/money.dart';
 import '../../../../core/domain/transaction_type.dart';
 import '../../../../core/presentation/error_message.dart';
 import '../../../categories/domain/repositories/category_repository.dart';
-import '../../domain/entities/transaction_entity.dart';
+import '../../domain/entities/transaction_input.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../../domain/usecases/save_transaction.dart';
+import '../../domain/validation/transaction_fields.dart';
 import 'transaction_form_state.dart';
 
 /// State of the add / edit transaction form.
 ///
-/// It only turns text into values; the business rules live in
-/// [SaveTransaction].
+/// It only turns text into values and maps validation issues to fields;
+/// the business rules live in the domain's `TransactionValidator`.
 class TransactionFormCubit extends Cubit<TransactionFormState> {
   TransactionFormCubit(
     this._saveTransaction,
@@ -25,11 +26,14 @@ class TransactionFormCubit extends Cubit<TransactionFormState> {
 
   final SaveTransaction _saveTransaction;
   final TransactionReader _reader;
-  final CategoryRepository _categories;
+  final CategoryReader _categories;
 
   static TransactionFormState _initialState(DateTime now) {
     final today = DateTime(now.year, now.month, now.day);
-    return TransactionFormState(date: today, latestAllowedDate: today);
+    return TransactionFormState(
+      transactionDate: today,
+      latestAllowedDate: today,
+    );
   }
 
   /// Loads the categories, and the transaction when [id] is given.
@@ -51,10 +55,12 @@ class TransactionFormCubit extends Cubit<TransactionFormState> {
           categories: selectable,
           id: transaction?.id,
           type: transaction?.type ?? state.type,
+          title: transaction?.title ?? '',
           amountText: transaction?.amount.toInputString() ?? '',
           categoryId: transaction?.categoryId,
-          date: transaction?.date ?? state.date,
-          note: transaction?.note ?? '',
+          transactionDate:
+              transaction?.transactionDate ?? state.transactionDate,
+          description: transaction?.description ?? '',
         ),
       );
     } on AppException catch (error) {
@@ -69,45 +75,93 @@ class TransactionFormCubit extends Cubit<TransactionFormState> {
 
   void typeChanged(TransactionType type) {
     if (type == state.type) return;
-    emit(state.copyWith(type: type, categoryId: null, errorMessage: null));
+    emit(
+      state.copyWith(
+        type: type,
+        categoryId: null,
+        fieldErrors: _without(TransactionFields.category),
+      ),
+    );
   }
 
-  void amountChanged(String text) =>
-      emit(state.copyWith(amountText: text, amountError: null));
+  void titleChanged(String title) => emit(
+    state.copyWith(
+      title: title,
+      fieldErrors: _without(TransactionFields.title),
+    ),
+  );
 
-  void categoryChanged(int categoryId) =>
-      emit(state.copyWith(categoryId: categoryId, errorMessage: null));
+  void amountChanged(String text) => emit(
+    state.copyWith(
+      amountText: text,
+      fieldErrors: _without(TransactionFields.amount),
+    ),
+  );
 
-  void dateChanged(DateTime date) => emit(state.copyWith(date: date));
+  void categoryChanged(int categoryId) => emit(
+    state.copyWith(
+      categoryId: categoryId,
+      fieldErrors: _without(TransactionFields.category),
+    ),
+  );
 
-  void noteChanged(String note) => emit(state.copyWith(note: note));
+  void dateChanged(DateTime date) => emit(
+    state.copyWith(
+      transactionDate: date,
+      fieldErrors: _without(TransactionFields.transactionDate),
+    ),
+  );
+
+  void descriptionChanged(String description) => emit(
+    state.copyWith(
+      description: description,
+      fieldErrors: _without(TransactionFields.description),
+    ),
+  );
 
   Future<void> submit() async {
+    // Only input format is checked here; business rules are the domain's.
     final amount = Money.tryParse(state.amountText);
-    if (amount == null) {
-      emit(state.copyWith(amountError: 'Enter an amount such as 12.50'));
-      return;
-    }
     final categoryId = state.categoryId;
-    if (categoryId == null) {
-      emit(state.copyWith(errorMessage: 'Choose a category.'));
+    final formatErrors = {
+      if (amount == null)
+        TransactionFields.amount: 'Enter an amount such as 12.50',
+      if (categoryId == null) TransactionFields.category: 'Choose a category.',
+    };
+    if (formatErrors.isNotEmpty) {
+      emit(state.copyWith(fieldErrors: formatErrors));
       return;
     }
     emit(
-      state.copyWith(status: TransactionFormStatus.saving, errorMessage: null),
+      state.copyWith(
+        status: TransactionFormStatus.saving,
+        fieldErrors: const {},
+        errorMessage: null,
+      ),
     );
     try {
       await _saveTransaction(
-        TransactionEntity(
+        TransactionInput(
           id: state.id,
-          amount: amount,
+          title: state.title,
+          amount: amount!,
           type: state.type,
-          categoryId: categoryId,
-          date: state.date,
-          note: state.note,
+          categoryId: categoryId!,
+          description: state.description,
+          transactionDate: state.transactionDate,
         ),
       );
       emit(state.copyWith(status: TransactionFormStatus.saved));
+    } on ValidationException catch (error) {
+      emit(
+        state.copyWith(
+          status: TransactionFormStatus.editing,
+          fieldErrors: {
+            for (final issue in error.issues.reversed)
+              issue.field: issue.message,
+          },
+        ),
+      );
     } catch (error) {
       emit(
         state.copyWith(
@@ -117,4 +171,7 @@ class TransactionFormCubit extends Cubit<TransactionFormState> {
       );
     }
   }
+
+  Map<String, String> _without(String field) =>
+      Map<String, String>.of(state.fieldErrors)..remove(field);
 }

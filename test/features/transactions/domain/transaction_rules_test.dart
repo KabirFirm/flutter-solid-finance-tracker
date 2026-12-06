@@ -1,84 +1,184 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:personal_finance_management/core/domain/app_exception.dart';
-import 'package:personal_finance_management/core/domain/clock.dart';
 import 'package:personal_finance_management/core/domain/transaction_type.dart';
 import 'package:personal_finance_management/features/categories/domain/repositories/category_repository.dart';
-import 'package:personal_finance_management/features/transactions/domain/rules/category_matches_type_rule.dart';
-import 'package:personal_finance_management/features/transactions/domain/rules/not_in_future_rule.dart';
-import 'package:personal_finance_management/features/transactions/domain/rules/positive_amount_rule.dart';
+import 'package:personal_finance_management/features/transactions/domain/validation/transaction_fields.dart';
+import 'package:personal_finance_management/features/transactions/domain/validation/transaction_rules.dart';
 
+import '../../../fakes/in_memory_category_repository.dart';
+import '../../../fakes/in_memory_transaction_repository.dart';
+import '../../../helpers/fixed_clock.dart';
 import '../../../helpers/test_data.dart';
 
-class _MockClock extends Mock implements Clock {}
-
-class _MockCategoryRepository extends Mock implements CategoryRepository {}
+class _MockCategoryReader extends Mock implements CategoryReader {}
 
 void main() {
-  final throwsValidation = throwsA(isA<ValidationException>());
+  Matcher issueOn(String field) =>
+      isA<ValidationIssue>().having((issue) => issue.field, 'field', field);
+
+  group('TitleRule', () {
+    const rule = TitleRule();
+
+    test('accepts a short title', () async {
+      expect(await rule.check(aTransaction(title: 'Rent')), isNull);
+    });
+
+    test('rejects a blank title', () async {
+      expect(
+        await rule.check(aTransaction(title: '   ')),
+        issueOn(TransactionFields.title),
+      );
+    });
+
+    test('rejects a title over the maximum length', () async {
+      final tooLong = 'x' * (TitleRule.maxLength + 1);
+
+      expect(await rule.check(aTransaction(title: tooLong)), isNotNull);
+      expect(
+        await rule.check(aTransaction(title: 'x' * TitleRule.maxLength)),
+        isNull,
+      );
+    });
+  });
+
+  group('DescriptionLengthRule', () {
+    const rule = DescriptionLengthRule();
+
+    test('accepts no description and a short one', () async {
+      expect(await rule.check(aTransaction()), isNull);
+      expect(await rule.check(aTransaction(description: 'ok')), isNull);
+    });
+
+    test('rejects a description over the maximum length', () async {
+      final tooLong = 'x' * (DescriptionLengthRule.maxLength + 1);
+
+      expect(
+        await rule.check(aTransaction(description: tooLong)),
+        issueOn(TransactionFields.description),
+      );
+    });
+  });
 
   group('PositiveAmountRule', () {
     const rule = PositiveAmountRule();
 
-    test('accepts a positive amount', () async {
-      await rule.enforce(aTransaction(amountMinor: 1));
+    test('accepts one minor unit', () async {
+      expect(await rule.check(aTransaction(amountMinor: 1)), isNull);
     });
 
-    test('rejects zero', () {
-      expect(rule.enforce(aTransaction(amountMinor: 0)), throwsValidation);
+    test('rejects zero', () async {
+      expect(
+        await rule.check(aTransaction(amountMinor: 0)),
+        issueOn(TransactionFields.amount),
+      );
     });
   });
 
   group('NotInFutureRule', () {
-    final clock = _MockClock();
-    final rule = NotInFutureRule(clock);
-    setUp(() => when(clock.now).thenReturn(DateTime(2026, 3, 15, 9)));
+    final rule = NotInFutureRule(FixedClock(DateTime(2026, 3, 15, 9)));
 
     test('accepts any time today, even later than now', () async {
-      await rule.enforce(aTransaction(date: DateTime(2026, 3, 15, 23, 59)));
+      expect(
+        await rule.check(
+          aTransaction(transactionDate: DateTime(2026, 3, 15, 23, 59)),
+        ),
+        isNull,
+      );
     });
 
-    test('rejects tomorrow', () {
+    test('rejects tomorrow', () async {
       expect(
-        rule.enforce(aTransaction(date: DateTime(2026, 3, 16))),
-        throwsValidation,
+        await rule.check(aTransaction(transactionDate: DateTime(2026, 3, 16))),
+        issueOn(TransactionFields.transactionDate),
       );
     });
   });
 
   group('CategoryMatchesTypeRule', () {
-    final categories = _MockCategoryRepository();
+    final categories = _MockCategoryReader();
     final rule = CategoryMatchesTypeRule(categories);
 
     test('accepts a category of the same type', () async {
       when(() => categories.getById(1))
           .thenAnswer((_) async => aCategory(id: 1));
 
-      await rule.enforce(aTransaction(categoryId: 1));
+      expect(await rule.check(aTransaction(categoryId: 1)), isNull);
     });
 
-    test('rejects an unknown category', () {
+    test('rejects an unknown category', () async {
       when(() => categories.getById(1)).thenAnswer((_) async => null);
 
-      expect(rule.enforce(aTransaction(categoryId: 1)), throwsValidation);
+      expect(
+        await rule.check(aTransaction(categoryId: 1)),
+        issueOn(TransactionFields.category),
+      );
     });
 
-    test('rejects an income category on an expense', () {
+    test('rejects an income category on an expense', () async {
       when(() => categories.getById(1)).thenAnswer(
         (_) async =>
             aCategory(id: 1, name: 'Salary', type: TransactionType.income),
       );
 
-      expect(
-        rule.enforce(aTransaction(categoryId: 1)),
-        throwsA(
-          isA<ValidationException>().having(
-            (e) => e.message,
-            'message',
-            contains('Salary'),
-          ),
-        ),
+      final issue = await rule.check(aTransaction(categoryId: 1));
+
+      expect(issue!.message, contains('Salary'));
+    });
+  });
+
+  group('ActiveCategoryRule', () {
+    late InMemoryCategoryRepository categories;
+    late InMemoryTransactionRepository transactions;
+    late ActiveCategoryRule rule;
+    late int active;
+    late int archived;
+    late int otherArchived;
+
+    setUp(() async {
+      categories = InMemoryCategoryRepository();
+      transactions = InMemoryTransactionRepository();
+      rule = ActiveCategoryRule(categories, transactions);
+      active = await categories.save(aCategory(name: 'Dining'));
+      archived = await categories.save(
+        aCategory(name: 'Old', isArchived: true),
       );
+      otherArchived = await categories.save(
+        aCategory(name: 'Older', isArchived: true),
+      );
+    });
+
+    test('accepts an active category', () async {
+      expect(await rule.check(aTransaction(categoryId: active)), isNull);
+    });
+
+    test('rejects an archived category on a new transaction', () async {
+      final issue = await rule.check(aTransaction(categoryId: archived));
+
+      expect(issue, issueOn(TransactionFields.category));
+      expect(issue!.message, contains('"Old" is archived'));
+    });
+
+    test('lets an existing transaction keep its archived category', () async {
+      final id = await transactions.save(aTransaction(categoryId: archived));
+
+      expect(
+        await rule.check(aTransaction(id: id, categoryId: archived)),
+        isNull,
+      );
+    });
+
+    test('does not let an edit move into an archived category', () async {
+      final id = await transactions.save(aTransaction(categoryId: archived));
+
+      expect(
+        await rule.check(aTransaction(id: id, categoryId: otherArchived)),
+        issueOn(TransactionFields.category),
+      );
+    });
+
+    test('leaves unknown categories to CategoryMatchesTypeRule', () async {
+      expect(await rule.check(aTransaction(categoryId: 999)), isNull);
     });
   });
 }

@@ -20,6 +20,8 @@ class InMemoryStore<T> {
   /// changes before the first emission so no change can slip in between.
   Stream<R> watch<R>(R Function() query) {
     StreamSubscription<void>? changes;
+    // Closed implicitly: the stream ends when its listener cancels.
+    // ignore: close_sinks
     late final StreamController<R> controller;
     controller = StreamController<R>(
       onListen: () {

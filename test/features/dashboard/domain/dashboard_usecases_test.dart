@@ -1,30 +1,48 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_finance_management/core/domain/money.dart';
 import 'package:personal_finance_management/core/domain/transaction_type.dart';
-import 'package:personal_finance_management/core/domain/year_month.dart';
+import 'package:personal_finance_management/features/dashboard/domain/entities/metric_value.dart';
+import 'package:personal_finance_management/features/dashboard/domain/entities/report_data.dart';
+import 'package:personal_finance_management/features/dashboard/domain/metrics/report_metric.dart';
 import 'package:personal_finance_management/features/dashboard/domain/usecases/watch_monthly_report.dart';
 import 'package:personal_finance_management/features/dashboard/domain/usecases/watch_monthly_trend.dart';
 
+import '../../../fakes/in_memory_budget_repository.dart';
 import '../../../fakes/in_memory_category_repository.dart';
 import '../../../fakes/in_memory_transaction_repository.dart';
 import '../../../helpers/test_data.dart';
 
+/// A metric written only for this test: proves new metrics plug in without
+/// touching `WatchMonthlyReport`.
+class _TransactionCountMetric implements ReportMetric {
+  @override
+  String get label => 'Transactions';
+
+  @override
+  MetricValue evaluate(ReportData data) =>
+      MetricValue.count(data.transactions.length);
+}
+
 void main() {
-  const march = YearMonth(year: 2026, month: 3);
   late InMemoryTransactionRepository transactions;
   late InMemoryCategoryRepository categories;
+  late InMemoryBudgetRepository budgets;
   late int groceries;
   late int rent;
 
   setUp(() async {
     transactions = InMemoryTransactionRepository();
     categories = InMemoryCategoryRepository();
+    budgets = InMemoryBudgetRepository();
     groceries = await categories.save(aCategory(name: 'Groceries'));
     rent = await categories.save(aCategory(name: 'Rent'));
   });
 
+  WatchMonthlyReport watchReport([List<ReportMetric> metrics = const []]) =>
+      WatchMonthlyReport(transactions, categories, budgets, metrics);
+
   group('WatchMonthlyReport', () {
-    test('ranks spending by amount with each share of the total', () async {
+    test('totals the month and ranks spending by category', () async {
       await transactions.save(
         aTransaction(amountMinor: 2500, categoryId: groceries),
       );
@@ -39,17 +57,27 @@ void main() {
         ),
       );
       await transactions.save(
-        aTransaction(amountMinor: 999, date: DateTime(2026, 4, 1)),
+        aTransaction(amountMinor: 999, transactionDate: DateTime(2026, 4, 1)),
       );
 
-      final report = await WatchMonthlyReport(transactions, categories)(march)
-          .first;
+      final report = await watchReport()(march2026).first;
 
       expect(report.totals.expense, const Money(10000));
       expect(report.totals.income, const Money(90000));
-      expect(report.spending.map((s) => (s.category.name, s.share)), [
+      expect(report.expensesByCategory.map((e) => (e.category.name, e.share)), [
         ('Rent', 0.75),
         ('Groceries', 0.25),
+      ]);
+    });
+
+    test('evaluates each registered metric, in order', () async {
+      await transactions.save(aTransaction(categoryId: groceries));
+
+      final report = await watchReport([_TransactionCountMetric()])(march2026)
+          .first;
+
+      expect(report.metrics, [
+        const MetricResult(label: 'Transactions', value: MetricValue.count(1)),
       ]);
     });
 
@@ -57,16 +85,14 @@ void main() {
       await transactions.save(aTransaction(categoryId: rent));
       await categories.archive(rent);
 
-      final report = await WatchMonthlyReport(transactions, categories)(march)
-          .first;
+      final report = await watchReport()(march2026).first;
 
-      expect(report.spending.single.category.name, 'Rent');
+      expect(report.expensesByCategory.single.category.name, 'Rent');
     });
 
     test('updates when a transaction is added', () async {
-      final reports = WatchMonthlyReport(transactions, categories)(march);
       final expectation = expectLater(
-        reports.map((r) => r.totals.expense.minorUnits),
+        watchReport()(march2026).map((r) => r.totals.expense.minorUnits),
         emitsInOrder([0, 1500]),
       );
       await pumpEventQueue();
@@ -79,30 +105,27 @@ void main() {
   });
 
   group('WatchMonthlyTrend', () {
-    test(
-      'returns one point per month, oldest first, including empty months',
-      () async {
-        await transactions.save(
-          aTransaction(amountMinor: 100, date: DateTime(2026, 1, 20)),
-        );
-        await transactions.save(
-          aTransaction(amountMinor: 300, date: DateTime(2026, 3, 2)),
-        );
-        await transactions.save(
-          aTransaction(amountMinor: 999, date: DateTime(2025, 12, 31)),
-        );
+    test('one point per month, oldest first, including empty months', () async {
+      await transactions.save(
+        aTransaction(amountMinor: 100, transactionDate: DateTime(2026, 1, 20)),
+      );
+      await transactions.save(
+        aTransaction(amountMinor: 300, transactionDate: DateTime(2026, 3, 2)),
+      );
+      await transactions.save(
+        aTransaction(amountMinor: 999, transactionDate: DateTime(2025, 12, 31)),
+      );
 
-        final trend = await WatchMonthlyTrend(transactions)(
-          march,
-          months: 3,
-        ).first;
+      final trend = await WatchMonthlyTrend(transactions)(
+        march2026,
+        months: 3,
+      ).first;
 
-        expect(trend.map((p) => (p.month.month, p.totals.expense.minorUnits)), [
-          (1, 100),
-          (2, 0),
-          (3, 300),
-        ]);
-      },
-    );
+      expect(trend.map((p) => (p.month.month, p.totals.expense.minorUnits)), [
+        (1, 100),
+        (2, 0),
+        (3, 300),
+      ]);
+    });
   });
 }

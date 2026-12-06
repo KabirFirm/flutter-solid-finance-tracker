@@ -1,7 +1,7 @@
 import 'package:isar_community/isar.dart';
 
 import '../../../../core/data/storage_guard.dart';
-import '../../domain/entities/category.dart';
+import '../../domain/entities/category_entity.dart';
 import '../../domain/repositories/category_repository.dart';
 import '../models/category_model.dart';
 
@@ -13,19 +13,20 @@ class IsarCategoryRepository implements CategoryRepository {
   IsarCollection<CategoryModel> get _categories => _isar.categoryModels;
 
   @override
-  Stream<List<Category>> watchAll({bool includeArchived = false}) => _categories
-      .filter()
-      .optional(!includeArchived, (query) => query.isArchivedEqualTo(false))
-      .watch(fireImmediately: true)
-      .map(_toSortedEntities)
-      .guardStorage();
+  Stream<List<CategoryEntity>> watchAll({bool includeArchived = false}) =>
+      _categories
+          .filter()
+          .optional(!includeArchived, (query) => query.isArchivedEqualTo(false))
+          .watch(fireImmediately: true)
+          .map(_toSortedEntities)
+          .guardStorage();
 
   @override
-  Future<Category?> getById(int id) =>
+  Future<CategoryEntity?> getById(int id) =>
       guardStorage(() async => (await _categories.get(id))?.toEntity());
 
   @override
-  Future<int> save(Category category) => guardStorage(
+  Future<int> save(CategoryEntity category) => guardStorage(
     () => _isar.writeTxn(() => _categories.put(category.toModel())),
   );
 
@@ -42,7 +43,7 @@ class IsarCategoryRepository implements CategoryRepository {
   Future<void> delete(int id) =>
       guardStorage(() => _isar.writeTxn(() => _categories.delete(id)));
 
-  static List<Category> _toSortedEntities(List<CategoryModel> models) =>
+  static List<CategoryEntity> _toSortedEntities(List<CategoryModel> models) =>
       models.map((model) => model.toEntity()).toList()
         ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 }

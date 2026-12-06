@@ -15,7 +15,10 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TransactionEntity {
 
- int? get id; Money get amount; TransactionType get type; int get categoryId; DateTime get date; String? get note;
+ int? get id; String get title; Money get amount; TransactionType get type; int get categoryId; String? get description;/// When the money moved. Chosen by the user.
+ DateTime get transactionDate;/// When the entry was first saved.
+ DateTime get createdAt;/// When the entry was last saved.
+ DateTime get updatedAt;
 /// Create a copy of TransactionEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +30,20 @@ $TransactionEntityCopyWith<TransactionEntity> get copyWith => _$TransactionEntit
 @override
 bool operator ==(Object other) {
   final _this = this as TransactionEntity;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransactionEntity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.note, _this.note) || other.note == _this.note));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransactionEntity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.transactionDate, _this.transactionDate) || other.transactionDate == _this.transactionDate)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TransactionEntity;
-  return Object.hash(runtimeType,_this.id,_this.amount,_this.type,_this.categoryId,_this.date,_this.note);
+  return Object.hash(runtimeType,_this.id,_this.title,_this.amount,_this.type,_this.categoryId,_this.description,_this.transactionDate,_this.createdAt,_this.updatedAt);
 }
 
 @override
 String toString() {
   final _this = this as TransactionEntity;
-  return 'TransactionEntity(id: ${_this.id}, amount: ${_this.amount}, type: ${_this.type}, categoryId: ${_this.categoryId}, date: ${_this.date}, note: ${_this.note})';
+  return 'TransactionEntity(id: ${_this.id}, title: ${_this.title}, amount: ${_this.amount}, type: ${_this.type}, categoryId: ${_this.categoryId}, description: ${_this.description}, transactionDate: ${_this.transactionDate}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -51,7 +54,7 @@ abstract mixin class $TransactionEntityCopyWith<$Res>  {
   factory $TransactionEntityCopyWith(TransactionEntity value, $Res Function(TransactionEntity) _then) = _$TransactionEntityCopyWithImpl;
 @useResult
 $Res call({
- int? id, Money amount, TransactionType type, int categoryId, DateTime date, String? note
+ int? id, String title, Money amount, TransactionType type, int categoryId, String? description, DateTime transactionDate, DateTime createdAt, DateTime updatedAt
 });
 
 
@@ -68,15 +71,18 @@ class _$TransactionEntityCopyWithImpl<$Res>
 
 /// Create a copy of TransactionEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? amount = null,Object? type = null,Object? categoryId = null,Object? date = null,Object? note = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? title = null,Object? amount = null,Object? type = null,Object? categoryId = null,Object? description = freezed,Object? transactionDate = null,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(TransactionEntity(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as int?,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
+as int?,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
 as Money,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as TransactionType,categoryId: null == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
-as int,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
-as DateTime,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
-as String?,
+as int,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,transactionDate: null == transactionDate ? _self.transactionDate : transactionDate // ignore: cast_nullable_to_non_nullable
+as DateTime,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,
   ));
 }
 /// Create a copy of TransactionEntity
@@ -170,10 +176,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  Money amount,  TransactionType type,  int categoryId,  DateTime date,  String? note)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  String title,  Money amount,  TransactionType type,  int categoryId,  String? description,  DateTime transactionDate,  DateTime createdAt,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TransactionEntity() when $default != null:
-return $default(_that.id,_that.amount,_that.type,_that.categoryId,_that.date,_that.note);case _:
+return $default(_that.id,_that.title,_that.amount,_that.type,_that.categoryId,_that.description,_that.transactionDate,_that.createdAt,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -191,10 +197,10 @@ return $default(_that.id,_that.amount,_that.type,_that.categoryId,_that.date,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  Money amount,  TransactionType type,  int categoryId,  DateTime date,  String? note)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  String title,  Money amount,  TransactionType type,  int categoryId,  String? description,  DateTime transactionDate,  DateTime createdAt,  DateTime updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _TransactionEntity():
-return $default(_that.id,_that.amount,_that.type,_that.categoryId,_that.date,_that.note);case _:
+return $default(_that.id,_that.title,_that.amount,_that.type,_that.categoryId,_that.description,_that.transactionDate,_that.createdAt,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -211,10 +217,10 @@ return $default(_that.id,_that.amount,_that.type,_that.categoryId,_that.date,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  Money amount,  TransactionType type,  int categoryId,  DateTime date,  String? note)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  String title,  Money amount,  TransactionType type,  int categoryId,  String? description,  DateTime transactionDate,  DateTime createdAt,  DateTime updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _TransactionEntity() when $default != null:
-return $default(_that.id,_that.amount,_that.type,_that.categoryId,_that.date,_that.note);case _:
+return $default(_that.id,_that.title,_that.amount,_that.type,_that.categoryId,_that.description,_that.transactionDate,_that.createdAt,_that.updatedAt);case _:
   return null;
 
 }
@@ -226,15 +232,21 @@ return $default(_that.id,_that.amount,_that.type,_that.categoryId,_that.date,_th
 
 
 class _TransactionEntity extends TransactionEntity {
-  const _TransactionEntity({this.id, required this.amount, required this.type, required this.categoryId, required this.date, this.note}): super._();
+  const _TransactionEntity({this.id, required this.title, required this.amount, required this.type, required this.categoryId, this.description, required this.transactionDate, required this.createdAt, required this.updatedAt}): super._();
   
 
 @override final  int? id;
+@override final  String title;
 @override final  Money amount;
 @override final  TransactionType type;
 @override final  int categoryId;
-@override final  DateTime date;
-@override final  String? note;
+@override final  String? description;
+/// When the money moved. Chosen by the user.
+@override final  DateTime transactionDate;
+/// When the entry was first saved.
+@override final  DateTime createdAt;
+/// When the entry was last saved.
+@override final  DateTime updatedAt;
 
 /// Create a copy of TransactionEntity
 /// with the given fields replaced by the non-null parameter values.
@@ -246,18 +258,18 @@ _$TransactionEntityCopyWith<_TransactionEntity> get copyWith => __$TransactionEn
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransactionEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.type, type) || other.type == type)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.date, date) || other.date == date)&&(identical(other.note, note) || other.note == note));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransactionEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.type, type) || other.type == type)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.description, description) || other.description == description)&&(identical(other.transactionDate, transactionDate) || other.transactionDate == transactionDate)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,amount,type,categoryId,date,note);
+    return Object.hash(runtimeType,id,title,amount,type,categoryId,description,transactionDate,createdAt,updatedAt);
 }
 
 @override
 String toString() {
-    return 'TransactionEntity(id: $id, amount: $amount, type: $type, categoryId: $categoryId, date: $date, note: $note)';
+    return 'TransactionEntity(id: $id, title: $title, amount: $amount, type: $type, categoryId: $categoryId, description: $description, transactionDate: $transactionDate, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
@@ -268,7 +280,7 @@ abstract mixin class _$TransactionEntityCopyWith<$Res> implements $TransactionEn
   factory _$TransactionEntityCopyWith(_TransactionEntity value, $Res Function(_TransactionEntity) _then) = __$TransactionEntityCopyWithImpl;
 @override @useResult
 $Res call({
- int? id, Money amount, TransactionType type, int categoryId, DateTime date, String? note
+ int? id, String title, Money amount, TransactionType type, int categoryId, String? description, DateTime transactionDate, DateTime createdAt, DateTime updatedAt
 });
 
 
@@ -285,15 +297,18 @@ class __$TransactionEntityCopyWithImpl<$Res>
 
 /// Create a copy of TransactionEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? amount = null,Object? type = null,Object? categoryId = null,Object? date = null,Object? note = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? title = null,Object? amount = null,Object? type = null,Object? categoryId = null,Object? description = freezed,Object? transactionDate = null,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(_TransactionEntity(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as int?,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
+as int?,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
 as Money,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as TransactionType,categoryId: null == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
-as int,date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
-as DateTime,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
-as String?,
+as int,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,transactionDate: null == transactionDate ? _self.transactionDate : transactionDate // ignore: cast_nullable_to_non_nullable
+as DateTime,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,
   ));
 }
 

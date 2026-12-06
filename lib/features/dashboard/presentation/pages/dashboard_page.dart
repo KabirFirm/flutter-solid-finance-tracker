@@ -9,6 +9,7 @@ import '../../../../core/presentation/widgets/failure_view.dart';
 import '../../../../core/presentation/widgets/month_switcher.dart';
 import '../cubit/dashboard_cubit.dart';
 import '../cubit/dashboard_state.dart';
+import '../widgets/metric_tiles.dart';
 import '../widgets/spending_pie_chart.dart';
 import '../widgets/summary_cards.dart';
 import '../widgets/trend_bar_chart.dart';
@@ -44,7 +45,8 @@ class DashboardPage extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
               children: [
                 SummaryCards(totals: report.totals),
-                SpendingPieChart(spending: report.spending),
+                MetricTiles(metrics: report.metrics),
+                SpendingPieChart(spending: report.expensesByCategory),
                 TrendBarChart(trend: trend),
               ],
             ),

@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../../categories/domain/entities/category.dart';
+import '../../../categories/domain/entities/category_entity.dart';
 import '../../domain/entities/transaction_entity.dart';
 import '../../domain/entities/transaction_totals.dart';
 
@@ -33,6 +33,6 @@ abstract class TransactionDay with _$TransactionDay {
 abstract class TransactionListItem with _$TransactionListItem {
   const factory TransactionListItem({
     required TransactionEntity transaction,
-    required Category? category,
+    required CategoryEntity? category,
   }) = _TransactionListItem;
 }

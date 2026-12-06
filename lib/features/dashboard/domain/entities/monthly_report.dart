@@ -1,13 +1,13 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../../../core/domain/money.dart';
 import '../../../../core/domain/year_month.dart';
-import '../../../categories/domain/entities/category.dart';
+import '../../../transactions/domain/entities/category_expense.dart';
 import '../../../transactions/domain/entities/transaction_totals.dart';
+import 'metric_value.dart';
 
 part 'monthly_report.freezed.dart';
 
-/// Everything the dashboard shows about one month.
+/// Everything the overview shows about one month.
 @freezed
 abstract class MonthlyReport with _$MonthlyReport {
   const factory MonthlyReport({
@@ -15,18 +15,11 @@ abstract class MonthlyReport with _$MonthlyReport {
     required TransactionTotals totals,
 
     /// Largest first.
-    required List<CategorySpending> spending,
-  }) = _MonthlyReport;
-}
+    required List<CategoryExpense> expensesByCategory,
 
-/// How much went to one category, and its share of all expenses.
-@freezed
-abstract class CategorySpending with _$CategorySpending {
-  const factory CategorySpending({
-    required Category category,
-    required Money amount,
-    required double share,
-  }) = _CategorySpending;
+    /// One result per registered metric, in registration order.
+    required List<MetricResult> metrics,
+  }) = _MonthlyReport;
 }
 
 /// Totals for one month in the trend chart.

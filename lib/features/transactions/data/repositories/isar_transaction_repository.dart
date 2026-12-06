@@ -16,7 +16,7 @@ class IsarTransactionRepository implements TransactionRepository {
   @override
   Stream<List<TransactionEntity>> watchInRange(DateRange range) => _transactions
       .filter()
-      .dateBetween(range.start, range.end, includeUpper: false)
+      .transactionDateBetween(range.start, range.end, includeUpper: false)
       .watch(fireImmediately: true)
       .map(_toSortedEntities)
       .guardStorage();
@@ -34,13 +34,13 @@ class IsarTransactionRepository implements TransactionRepository {
   Future<void> delete(int id) =>
       guardStorage(() => _isar.writeTxn(() => _transactions.delete(id)));
 
-  /// Newest first, then highest id first. Isar cannot sort by its `Id`
-  /// field, so the ordering is applied here.
+  /// Newest transaction date first, then highest id first. Isar cannot sort
+  /// by its `Id` field, so the ordering is applied here.
   static List<TransactionEntity> _toSortedEntities(
     List<TransactionModel> models,
   ) => models.map((model) => model.toEntity()).toList()
     ..sort((a, b) {
-      final byDate = b.date.compareTo(a.date);
+      final byDate = b.transactionDate.compareTo(a.transactionDate);
       return byDate != 0 ? byDate : b.id!.compareTo(a.id!);
     });
 }

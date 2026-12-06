@@ -14,10 +14,11 @@ Isar.
 * **Categories:** default categories are created on first run, and you can add
   your own. A category still in use is archived instead of deleted, so history
   stays intact.
-* **Budgets:** a monthly limit per expense category, with a progress bar and
-  an over-budget warning.
-* **Overview:** month totals, a spending-by-category pie chart and a 6-month
-  income vs expenses bar chart.
+* **Budgets:** a limit per expense category for each month, with a progress
+  bar, an over-budget warning and "copy last month's budgets".
+* **Overview:** month totals; savings rate, average daily spending and budgets
+  over limit; a spending-by-category pie chart; and a 6-month income vs
+  expenses bar chart.
 
 ## Getting started
 
@@ -54,17 +55,17 @@ GetIt, and a test enforces it. The full design, including trade-offs, is in
 
 | Principle | Where to look |
 |---|---|
-| **S**ingle responsibility | [`SaveTransaction`](lib/features/transactions/domain/usecases/save_transaction.dart) validates and saves; [`TransactionAggregator`](lib/features/transactions/domain/services/transaction_aggregator.dart) only does arithmetic; [`TransactionFormCubit`](lib/features/transactions/presentation/cubit/transaction_form_cubit.dart) only turns form text into values. |
-| **O**pen/closed | New rules plug into `SaveTransaction` as [`TransactionRule`](lib/features/transactions/domain/rules/transaction_rule.dart) classes; new features that reference categories plug into [`DeleteCategory`](lib/features/categories/domain/usecases/delete_category.dart) as `CategoryUsageChecker`s. Neither class changes. |
+| **S**ingle responsibility | Validation ([rules](lib/features/transactions/domain/validation/transaction_rules.dart), [`TransactionValidator`](lib/features/transactions/domain/validation/transaction_validator.dart)), calculation ([calculators](lib/features/transactions/domain/calculators/)) and storage are separate; [`SaveTransaction`](lib/features/transactions/domain/usecases/save_transaction.dart) only coordinates them. |
+| **O**pen/closed | New overview figures are [`ReportMetric`](lib/features/dashboard/domain/metrics/report_metric.dart) strategies; new rules are [`TransactionRule`](lib/features/transactions/domain/validation/transaction_rule.dart)s; new features that reference categories plug into [`DeleteCategory`](lib/features/categories/domain/usecases/delete_category.dart) as `CategoryUsageChecker`s. None of the consuming classes change. |
 | **L**iskov substitution | The Isar and in-memory repositories pass the **same** [contract suites](test/contracts/), so either can replace the other. |
-| **I**nterface segregation | Reports depend on [`TransactionReader`](lib/features/transactions/domain/repositories/transaction_repository.dart) and cannot write; `SaveTransaction` depends on `TransactionWriter` only. |
+| **I**nterface segregation | Reports and validation depend on [`TransactionReader`](lib/features/transactions/domain/repositories/transaction_repository.dart), `CategoryReader` and `BudgetReader`, so they cannot write. |
 | **D**ependency inversion | Use cases depend on interfaces the domain owns; Isar lives only in `data/` and [`injection.dart`](lib/app/di/injection.dart). The [end-to-end test](test/app/app_flow_test.dart) runs the real app on in-memory storage by swapping one registration function. |
 
 ## Testing
 
-128 tests:
+191 tests:
 
-* unit tests for value objects, rules, use cases and the aggregator;
+* unit tests for value objects, validation, calculators, report metrics and use cases;
 * `bloc_test` cubit tests;
 * repository contract suites run against **real Isar** and the fakes;
 * widget tests with `MockCubit`;

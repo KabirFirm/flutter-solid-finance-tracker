@@ -15,6 +15,8 @@ part 'transaction_model.g.dart';
 class TransactionModel {
   Id id = Isar.autoIncrement;
 
+  late String title;
+
   late int amountMinor;
 
   @Enumerated(EnumType.name)
@@ -23,27 +25,37 @@ class TransactionModel {
   @Index()
   late int categoryId;
 
-  @Index()
-  late DateTime date;
+  String? description;
 
-  String? note;
+  @Index()
+  late DateTime transactionDate;
+
+  late DateTime createdAt;
+
+  late DateTime updatedAt;
 
   TransactionEntity toEntity() => TransactionEntity(
     id: id,
+    title: title,
     amount: Money(amountMinor),
     type: type,
     categoryId: categoryId,
-    date: date,
-    note: note,
+    description: description,
+    transactionDate: transactionDate,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
   );
 }
 
 extension TransactionToModel on TransactionEntity {
   TransactionModel toModel() => TransactionModel()
     ..id = id ?? Isar.autoIncrement
+    ..title = title
     ..amountMinor = amount.minorUnits
     ..type = type
     ..categoryId = categoryId
-    ..date = date
-    ..note = note;
+    ..description = description
+    ..transactionDate = transactionDate
+    ..createdAt = createdAt
+    ..updatedAt = updatedAt;
 }

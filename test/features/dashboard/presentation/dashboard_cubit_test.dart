@@ -19,7 +19,8 @@ void main() {
   const report = MonthlyReport(
     month: march,
     totals: TransactionTotals.empty,
-    spending: [],
+    expensesByCategory: [],
+    metrics: [],
   );
   late _MockWatchReport watchReport;
   late _MockWatchTrend watchTrend;

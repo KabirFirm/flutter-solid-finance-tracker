@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$BudgetProgress {
 
- Category get category; Money get limit; Money get spent;
+ CategoryEntity get category; Money get limit; Money get spent;
 /// Create a copy of BudgetProgress
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -51,11 +51,11 @@ abstract mixin class $BudgetProgressCopyWith<$Res>  {
   factory $BudgetProgressCopyWith(BudgetProgress value, $Res Function(BudgetProgress) _then) = _$BudgetProgressCopyWithImpl;
 @useResult
 $Res call({
- Category category, Money limit, Money spent
+ CategoryEntity category, Money limit, Money spent
 });
 
 
-$CategoryCopyWith<$Res> get category;$MoneyCopyWith<$Res> get limit;$MoneyCopyWith<$Res> get spent;
+$CategoryEntityCopyWith<$Res> get category;$MoneyCopyWith<$Res> get limit;$MoneyCopyWith<$Res> get spent;
 
 }
 /// @nodoc
@@ -71,7 +71,7 @@ class _$BudgetProgressCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? category = null,Object? limit = null,Object? spent = null,}) {
   return _then(BudgetProgress(
 category: null == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
-as Category,limit: null == limit ? _self.limit : limit // ignore: cast_nullable_to_non_nullable
+as CategoryEntity,limit: null == limit ? _self.limit : limit // ignore: cast_nullable_to_non_nullable
 as Money,spent: null == spent ? _self.spent : spent // ignore: cast_nullable_to_non_nullable
 as Money,
   ));
@@ -80,9 +80,9 @@ as Money,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$CategoryCopyWith<$Res> get category {
+$CategoryEntityCopyWith<$Res> get category {
   
-  return $CategoryCopyWith<$Res>(_self.category, (value) {
+  return $CategoryEntityCopyWith<$Res>(_self.category, (value) {
     return _then(_self.copyWith(category: value));
   });
 }/// Create a copy of BudgetProgress
@@ -185,7 +185,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Category category,  Money limit,  Money spent)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CategoryEntity category,  Money limit,  Money spent)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _BudgetProgress() when $default != null:
 return $default(_that.category,_that.limit,_that.spent);case _:
@@ -206,7 +206,7 @@ return $default(_that.category,_that.limit,_that.spent);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Category category,  Money limit,  Money spent)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CategoryEntity category,  Money limit,  Money spent)  $default,) {final _that = this;
 switch (_that) {
 case _BudgetProgress():
 return $default(_that.category,_that.limit,_that.spent);case _:
@@ -226,7 +226,7 @@ return $default(_that.category,_that.limit,_that.spent);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Category category,  Money limit,  Money spent)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CategoryEntity category,  Money limit,  Money spent)?  $default,) {final _that = this;
 switch (_that) {
 case _BudgetProgress() when $default != null:
 return $default(_that.category,_that.limit,_that.spent);case _:
@@ -244,7 +244,7 @@ class _BudgetProgress extends BudgetProgress {
   const _BudgetProgress({required this.category, required this.limit, required this.spent}): super._();
   
 
-@override final  Category category;
+@override final  CategoryEntity category;
 @override final  Money limit;
 @override final  Money spent;
 
@@ -280,11 +280,11 @@ abstract mixin class _$BudgetProgressCopyWith<$Res> implements $BudgetProgressCo
   factory _$BudgetProgressCopyWith(_BudgetProgress value, $Res Function(_BudgetProgress) _then) = __$BudgetProgressCopyWithImpl;
 @override @useResult
 $Res call({
- Category category, Money limit, Money spent
+ CategoryEntity category, Money limit, Money spent
 });
 
 
-@override $CategoryCopyWith<$Res> get category;@override $MoneyCopyWith<$Res> get limit;@override $MoneyCopyWith<$Res> get spent;
+@override $CategoryEntityCopyWith<$Res> get category;@override $MoneyCopyWith<$Res> get limit;@override $MoneyCopyWith<$Res> get spent;
 
 }
 /// @nodoc
@@ -300,7 +300,7 @@ class __$BudgetProgressCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? category = null,Object? limit = null,Object? spent = null,}) {
   return _then(_BudgetProgress(
 category: null == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
-as Category,limit: null == limit ? _self.limit : limit // ignore: cast_nullable_to_non_nullable
+as CategoryEntity,limit: null == limit ? _self.limit : limit // ignore: cast_nullable_to_non_nullable
 as Money,spent: null == spent ? _self.spent : spent // ignore: cast_nullable_to_non_nullable
 as Money,
   ));
@@ -310,9 +310,9 @@ as Money,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$CategoryCopyWith<$Res> get category {
+$CategoryEntityCopyWith<$Res> get category {
   
-  return $CategoryCopyWith<$Res>(_self.category, (value) {
+  return $CategoryEntityCopyWith<$Res>(_self.category, (value) {
     return _then(_self.copyWith(category: value));
   });
 }/// Create a copy of BudgetProgress

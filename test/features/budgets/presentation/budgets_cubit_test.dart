@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_finance_management/core/domain/money.dart';
 import 'package:personal_finance_management/core/domain/transaction_type.dart';
-import 'package:personal_finance_management/core/domain/year_month.dart';
+import 'package:personal_finance_management/features/budgets/domain/usecases/copy_budgets_from_previous_month.dart';
+import 'package:personal_finance_management/features/budgets/domain/usecases/set_budget.dart';
 import 'package:personal_finance_management/features/budgets/domain/usecases/watch_budget_progress.dart';
 import 'package:personal_finance_management/features/budgets/presentation/cubit/budgets_cubit.dart';
 import 'package:personal_finance_management/features/budgets/presentation/cubit/budgets_state.dart';
@@ -22,9 +23,11 @@ void main() {
     final transactions = InMemoryTransactionRepository();
     cubit = BudgetsCubit(
       WatchBudgetProgress(budgets, categories, transactions),
+      SetBudget(budgets, categories),
+      CopyBudgetsFromPreviousMonth(budgets, SetBudget(budgets, categories)),
       budgets,
       categories,
-    )..watchMonth(const YearMonth(year: 2026, month: 3));
+    )..watchMonth(march2026);
   });
 
   tearDown(() => cubit.close());
@@ -53,5 +56,28 @@ void main() {
     await pumpEventQueue();
 
     expect((cubit.state as BudgetsLoaded).progress, isEmpty);
+  });
+
+  test('copies last month into an empty month', () async {
+    final rent = await categories.save(aCategory(name: 'Rent'));
+    await budgets.upsert(
+      aBudget(categoryId: rent, month: march2026.previous()),
+    );
+
+    expect(await cubit.copyFromPreviousMonth(), contains('Copied 1 budget'));
+    await pumpEventQueue();
+
+    expect(
+      (cubit.state as BudgetsLoaded).progress.single.category.name,
+      'Rent',
+    );
+  });
+
+  test('mentions budgets that could not be copied', () async {
+    final gym = await categories.save(aCategory(name: 'Gym'));
+    await budgets.upsert(aBudget(categoryId: gym, month: march2026.previous()));
+    await categories.archive(gym);
+
+    expect(await cubit.copyFromPreviousMonth(), contains('skipped 1'));
   });
 }

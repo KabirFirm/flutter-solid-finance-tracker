@@ -1,7 +1,7 @@
 import 'package:isar_community/isar.dart';
 
 import '../../../../core/domain/transaction_type.dart';
-import '../../domain/entities/category.dart';
+import '../../domain/entities/category_entity.dart';
 
 part 'category_model.g.dart';
 
@@ -24,7 +24,7 @@ class CategoryModel {
 
   late bool isDefault;
 
-  Category toEntity() => Category(
+  CategoryEntity toEntity() => CategoryEntity(
     id: id,
     name: name,
     type: type,
@@ -35,7 +35,7 @@ class CategoryModel {
   );
 }
 
-extension CategoryToModel on Category {
+extension CategoryToModel on CategoryEntity {
   CategoryModel toModel() => CategoryModel()
     ..id = id ?? Isar.autoIncrement
     ..name = name

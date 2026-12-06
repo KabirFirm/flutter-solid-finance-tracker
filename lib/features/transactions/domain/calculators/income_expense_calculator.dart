@@ -4,9 +4,9 @@ import '../../../../core/domain/year_month.dart';
 import '../entities/transaction_entity.dart';
 import '../entities/transaction_totals.dart';
 
-/// Pure arithmetic over transactions. No I/O, so it is tested without mocks.
-class TransactionAggregator {
-  const TransactionAggregator();
+/// Adds up income and expenses. Pure arithmetic, no I/O.
+class IncomeExpenseCalculator {
+  const IncomeExpenseCalculator();
 
   TransactionTotals totals(Iterable<TransactionEntity> transactions) {
     var income = Money.zero;
@@ -22,23 +22,10 @@ class TransactionAggregator {
     return TransactionTotals(income: income, expense: expense);
   }
 
-  /// Total spent per category id. Income is ignored.
-  Map<int, Money> expensesByCategory(Iterable<TransactionEntity> transactions) {
-    final result = <int, Money>{};
-    for (final transaction in transactions) {
-      if (transaction.type != TransactionType.expense) continue;
-      result.update(
-        transaction.categoryId,
-        (total) => total + transaction.amount,
-        ifAbsent: () => transaction.amount,
-      );
-    }
-    return result;
-  }
-
-  /// Totals for each month in [months], including months with no
-  /// transactions, in the same order as [months].
-  Map<YearMonth, TransactionTotals> totalsByMonth(
+  /// Totals for each month in [months], in that order. Months without
+  /// transactions get [TransactionTotals.empty]; transactions outside
+  /// [months] are ignored.
+  Map<YearMonth, TransactionTotals> monthlyTotals(
     Iterable<TransactionEntity> transactions,
     List<YearMonth> months,
   ) {
@@ -46,7 +33,9 @@ class TransactionAggregator {
       for (final month in months) month: [],
     };
     for (final transaction in transactions) {
-      grouped[YearMonth.fromDate(transaction.date)]?.add(transaction);
+      grouped[YearMonth.fromDate(transaction.transactionDate)]?.add(
+        transaction,
+      );
     }
     return grouped.map((month, items) => MapEntry(month, totals(items)));
   }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/domain/money.dart';
-import '../../../categories/domain/entities/category.dart';
+import '../../../categories/domain/entities/category_entity.dart';
 
 /// Dialog for setting a budget limit.
 ///
@@ -17,8 +17,8 @@ class BudgetEditorDialog extends StatefulWidget {
     this.onRemove,
   });
 
-  final Category? category;
-  final List<Category> choices;
+  final CategoryEntity? category;
+  final List<CategoryEntity> choices;
   final Money? initialLimit;
   final Future<String?> Function(int categoryId, Money limit) onSave;
   final Future<String?> Function()? onRemove;

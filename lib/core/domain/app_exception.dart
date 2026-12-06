@@ -11,9 +11,47 @@ sealed class AppException implements Exception {
   String toString() => '$runtimeType: $message';
 }
 
-/// Input broke a business rule. [message] is safe to show to the user.
+/// One broken rule, tied to the input field it concerns.
+final class ValidationIssue {
+  const ValidationIssue({required this.field, required this.message});
+
+  /// A field name the caller understands, e.g. `title` or `amount`.
+  final String field;
+
+  /// Safe to show to the user.
+  final String message;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ValidationIssue &&
+      other.field == field &&
+      other.message == message;
+
+  @override
+  int get hashCode => Object.hash(field, message);
+
+  @override
+  String toString() => 'ValidationIssue($field: $message)';
+}
+
+/// Input broke one or more business rules. Every issue is reported at once.
 final class ValidationException extends AppException {
-  const ValidationException(super.message);
+  ValidationException(this.issues)
+    : assert(issues.isNotEmpty, 'a validation failure needs an issue'),
+      super(issues.map((issue) => issue.message).join('\n'));
+
+  ValidationException.single({required String field, required String message})
+    : this([ValidationIssue(field: field, message: message)]);
+
+  final List<ValidationIssue> issues;
+
+  /// The first message for [field], or null when that field is valid.
+  String? messageFor(String field) {
+    for (final issue in issues) {
+      if (issue.field == field) return issue.message;
+    }
+    return null;
+  }
 }
 
 /// Something that should exist could not be found.

@@ -11,10 +11,10 @@ class InMemoryTransactionRepository implements TransactionRepository {
   Stream<List<TransactionEntity>> watchInRange(DateRange range) => _store.watch(
     () =>
         _store.items.values
-            .where((transaction) => range.contains(transaction.date))
+            .where((transaction) => range.contains(transaction.transactionDate))
             .toList()
           ..sort((a, b) {
-            final byDate = b.date.compareTo(a.date);
+            final byDate = b.transactionDate.compareTo(a.transactionDate);
             return byDate != 0 ? byDate : b.id!.compareTo(a.id!);
           }),
   );

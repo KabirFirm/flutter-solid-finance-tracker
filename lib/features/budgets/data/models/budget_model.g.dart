@@ -27,6 +27,7 @@ const BudgetModelSchema = CollectionSchema(
       name: r'limitMinor',
       type: IsarType.long,
     ),
+    r'monthKey': PropertySchema(id: 2, name: r'monthKey', type: IsarType.long),
   },
 
   estimateSize: _budgetModelEstimateSize,
@@ -35,14 +36,32 @@ const BudgetModelSchema = CollectionSchema(
   deserializeProp: _budgetModelDeserializeProp,
   idName: r'id',
   indexes: {
-    r'categoryId': IndexSchema(
-      id: -8798048739239305339,
-      name: r'categoryId',
+    r'categoryId_monthKey': IndexSchema(
+      id: -7220228764239342106,
+      name: r'categoryId_monthKey',
       unique: true,
       replace: true,
       properties: [
         IndexPropertySchema(
           name: r'categoryId',
+          type: IndexType.value,
+          caseSensitive: false,
+        ),
+        IndexPropertySchema(
+          name: r'monthKey',
+          type: IndexType.value,
+          caseSensitive: false,
+        ),
+      ],
+    ),
+    r'monthKey': IndexSchema(
+      id: -6349924167704926890,
+      name: r'monthKey',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'monthKey',
           type: IndexType.value,
           caseSensitive: false,
         ),
@@ -75,6 +94,7 @@ void _budgetModelSerialize(
 ) {
   writer.writeLong(offsets[0], object.categoryId);
   writer.writeLong(offsets[1], object.limitMinor);
+  writer.writeLong(offsets[2], object.monthKey);
 }
 
 BudgetModel _budgetModelDeserialize(
@@ -87,6 +107,7 @@ BudgetModel _budgetModelDeserialize(
   object.categoryId = reader.readLong(offsets[0]);
   object.id = id;
   object.limitMinor = reader.readLong(offsets[1]);
+  object.monthKey = reader.readLong(offsets[2]);
   return object;
 }
 
@@ -100,6 +121,8 @@ P _budgetModelDeserializeProp<P>(
     case 0:
       return (reader.readLong(offset)) as P;
     case 1:
+      return (reader.readLong(offset)) as P;
+    case 2:
       return (reader.readLong(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -123,59 +146,111 @@ void _budgetModelAttach(
 }
 
 extension BudgetModelByIndex on IsarCollection<BudgetModel> {
-  Future<BudgetModel?> getByCategoryId(int categoryId) {
-    return getByIndex(r'categoryId', [categoryId]);
+  Future<BudgetModel?> getByCategoryIdMonthKey(int categoryId, int monthKey) {
+    return getByIndex(r'categoryId_monthKey', [categoryId, monthKey]);
   }
 
-  BudgetModel? getByCategoryIdSync(int categoryId) {
-    return getByIndexSync(r'categoryId', [categoryId]);
+  BudgetModel? getByCategoryIdMonthKeySync(int categoryId, int monthKey) {
+    return getByIndexSync(r'categoryId_monthKey', [categoryId, monthKey]);
   }
 
-  Future<bool> deleteByCategoryId(int categoryId) {
-    return deleteByIndex(r'categoryId', [categoryId]);
+  Future<bool> deleteByCategoryIdMonthKey(int categoryId, int monthKey) {
+    return deleteByIndex(r'categoryId_monthKey', [categoryId, monthKey]);
   }
 
-  bool deleteByCategoryIdSync(int categoryId) {
-    return deleteByIndexSync(r'categoryId', [categoryId]);
+  bool deleteByCategoryIdMonthKeySync(int categoryId, int monthKey) {
+    return deleteByIndexSync(r'categoryId_monthKey', [categoryId, monthKey]);
   }
 
-  Future<List<BudgetModel?>> getAllByCategoryId(List<int> categoryIdValues) {
-    final values = categoryIdValues.map((e) => [e]).toList();
-    return getAllByIndex(r'categoryId', values);
+  Future<List<BudgetModel?>> getAllByCategoryIdMonthKey(
+    List<int> categoryIdValues,
+    List<int> monthKeyValues,
+  ) {
+    final len = categoryIdValues.length;
+    assert(
+      monthKeyValues.length == len,
+      'All index values must have the same length',
+    );
+    final values = <List<dynamic>>[];
+    for (var i = 0; i < len; i++) {
+      values.add([categoryIdValues[i], monthKeyValues[i]]);
+    }
+
+    return getAllByIndex(r'categoryId_monthKey', values);
   }
 
-  List<BudgetModel?> getAllByCategoryIdSync(List<int> categoryIdValues) {
-    final values = categoryIdValues.map((e) => [e]).toList();
-    return getAllByIndexSync(r'categoryId', values);
+  List<BudgetModel?> getAllByCategoryIdMonthKeySync(
+    List<int> categoryIdValues,
+    List<int> monthKeyValues,
+  ) {
+    final len = categoryIdValues.length;
+    assert(
+      monthKeyValues.length == len,
+      'All index values must have the same length',
+    );
+    final values = <List<dynamic>>[];
+    for (var i = 0; i < len; i++) {
+      values.add([categoryIdValues[i], monthKeyValues[i]]);
+    }
+
+    return getAllByIndexSync(r'categoryId_monthKey', values);
   }
 
-  Future<int> deleteAllByCategoryId(List<int> categoryIdValues) {
-    final values = categoryIdValues.map((e) => [e]).toList();
-    return deleteAllByIndex(r'categoryId', values);
+  Future<int> deleteAllByCategoryIdMonthKey(
+    List<int> categoryIdValues,
+    List<int> monthKeyValues,
+  ) {
+    final len = categoryIdValues.length;
+    assert(
+      monthKeyValues.length == len,
+      'All index values must have the same length',
+    );
+    final values = <List<dynamic>>[];
+    for (var i = 0; i < len; i++) {
+      values.add([categoryIdValues[i], monthKeyValues[i]]);
+    }
+
+    return deleteAllByIndex(r'categoryId_monthKey', values);
   }
 
-  int deleteAllByCategoryIdSync(List<int> categoryIdValues) {
-    final values = categoryIdValues.map((e) => [e]).toList();
-    return deleteAllByIndexSync(r'categoryId', values);
+  int deleteAllByCategoryIdMonthKeySync(
+    List<int> categoryIdValues,
+    List<int> monthKeyValues,
+  ) {
+    final len = categoryIdValues.length;
+    assert(
+      monthKeyValues.length == len,
+      'All index values must have the same length',
+    );
+    final values = <List<dynamic>>[];
+    for (var i = 0; i < len; i++) {
+      values.add([categoryIdValues[i], monthKeyValues[i]]);
+    }
+
+    return deleteAllByIndexSync(r'categoryId_monthKey', values);
   }
 
-  Future<Id> putByCategoryId(BudgetModel object) {
-    return putByIndex(r'categoryId', object);
+  Future<Id> putByCategoryIdMonthKey(BudgetModel object) {
+    return putByIndex(r'categoryId_monthKey', object);
   }
 
-  Id putByCategoryIdSync(BudgetModel object, {bool saveLinks = true}) {
-    return putByIndexSync(r'categoryId', object, saveLinks: saveLinks);
+  Id putByCategoryIdMonthKeySync(BudgetModel object, {bool saveLinks = true}) {
+    return putByIndexSync(r'categoryId_monthKey', object, saveLinks: saveLinks);
   }
 
-  Future<List<Id>> putAllByCategoryId(List<BudgetModel> objects) {
-    return putAllByIndex(r'categoryId', objects);
+  Future<List<Id>> putAllByCategoryIdMonthKey(List<BudgetModel> objects) {
+    return putAllByIndex(r'categoryId_monthKey', objects);
   }
 
-  List<Id> putAllByCategoryIdSync(
+  List<Id> putAllByCategoryIdMonthKeySync(
     List<BudgetModel> objects, {
     bool saveLinks = true,
   }) {
-    return putAllByIndexSync(r'categoryId', objects, saveLinks: saveLinks);
+    return putAllByIndexSync(
+      r'categoryId_monthKey',
+      objects,
+      saveLinks: saveLinks,
+    );
   }
 }
 
@@ -187,10 +262,18 @@ extension BudgetModelQueryWhereSort
     });
   }
 
-  QueryBuilder<BudgetModel, BudgetModel, QAfterWhere> anyCategoryId() {
+  QueryBuilder<BudgetModel, BudgetModel, QAfterWhere> anyCategoryIdMonthKey() {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
-        const IndexWhereClause.any(indexName: r'categoryId'),
+        const IndexWhereClause.any(indexName: r'categoryId_monthKey'),
+      );
+    });
+  }
+
+  QueryBuilder<BudgetModel, BudgetModel, QAfterWhere> anyMonthKey() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        const IndexWhereClause.any(indexName: r'monthKey'),
       );
     });
   }
@@ -268,24 +351,26 @@ extension BudgetModelQueryWhere
     });
   }
 
-  QueryBuilder<BudgetModel, BudgetModel, QAfterWhereClause> categoryIdEqualTo(
-    int categoryId,
-  ) {
+  QueryBuilder<BudgetModel, BudgetModel, QAfterWhereClause>
+  categoryIdEqualToAnyMonthKey(int categoryId) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
-        IndexWhereClause.equalTo(indexName: r'categoryId', value: [categoryId]),
+        IndexWhereClause.equalTo(
+          indexName: r'categoryId_monthKey',
+          value: [categoryId],
+        ),
       );
     });
   }
 
   QueryBuilder<BudgetModel, BudgetModel, QAfterWhereClause>
-  categoryIdNotEqualTo(int categoryId) {
+  categoryIdNotEqualToAnyMonthKey(int categoryId) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
             .addWhereClause(
               IndexWhereClause.between(
-                indexName: r'categoryId',
+                indexName: r'categoryId_monthKey',
                 lower: [],
                 upper: [categoryId],
                 includeUpper: false,
@@ -293,7 +378,7 @@ extension BudgetModelQueryWhere
             )
             .addWhereClause(
               IndexWhereClause.between(
-                indexName: r'categoryId',
+                indexName: r'categoryId_monthKey',
                 lower: [categoryId],
                 includeLower: false,
                 upper: [],
@@ -303,7 +388,7 @@ extension BudgetModelQueryWhere
         return query
             .addWhereClause(
               IndexWhereClause.between(
-                indexName: r'categoryId',
+                indexName: r'categoryId_monthKey',
                 lower: [categoryId],
                 includeLower: false,
                 upper: [],
@@ -311,7 +396,7 @@ extension BudgetModelQueryWhere
             )
             .addWhereClause(
               IndexWhereClause.between(
-                indexName: r'categoryId',
+                indexName: r'categoryId_monthKey',
                 lower: [],
                 upper: [categoryId],
                 includeUpper: false,
@@ -322,11 +407,11 @@ extension BudgetModelQueryWhere
   }
 
   QueryBuilder<BudgetModel, BudgetModel, QAfterWhereClause>
-  categoryIdGreaterThan(int categoryId, {bool include = false}) {
+  categoryIdGreaterThanAnyMonthKey(int categoryId, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IndexWhereClause.between(
-          indexName: r'categoryId',
+          indexName: r'categoryId_monthKey',
           lower: [categoryId],
           includeLower: include,
           upper: [],
@@ -335,14 +420,12 @@ extension BudgetModelQueryWhere
     });
   }
 
-  QueryBuilder<BudgetModel, BudgetModel, QAfterWhereClause> categoryIdLessThan(
-    int categoryId, {
-    bool include = false,
-  }) {
+  QueryBuilder<BudgetModel, BudgetModel, QAfterWhereClause>
+  categoryIdLessThanAnyMonthKey(int categoryId, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IndexWhereClause.between(
-          indexName: r'categoryId',
+          indexName: r'categoryId_monthKey',
           lower: [],
           upper: [categoryId],
           includeUpper: include,
@@ -351,7 +434,8 @@ extension BudgetModelQueryWhere
     });
   }
 
-  QueryBuilder<BudgetModel, BudgetModel, QAfterWhereClause> categoryIdBetween(
+  QueryBuilder<BudgetModel, BudgetModel, QAfterWhereClause>
+  categoryIdBetweenAnyMonthKey(
     int lowerCategoryId,
     int upperCategoryId, {
     bool includeLower = true,
@@ -360,10 +444,227 @@ extension BudgetModelQueryWhere
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IndexWhereClause.between(
-          indexName: r'categoryId',
+          indexName: r'categoryId_monthKey',
           lower: [lowerCategoryId],
           includeLower: includeLower,
           upper: [upperCategoryId],
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<BudgetModel, BudgetModel, QAfterWhereClause>
+  categoryIdMonthKeyEqualTo(int categoryId, int monthKey) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(
+          indexName: r'categoryId_monthKey',
+          value: [categoryId, monthKey],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<BudgetModel, BudgetModel, QAfterWhereClause>
+  categoryIdEqualToMonthKeyNotEqualTo(int categoryId, int monthKey) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'categoryId_monthKey',
+                lower: [categoryId],
+                upper: [categoryId, monthKey],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'categoryId_monthKey',
+                lower: [categoryId, monthKey],
+                includeLower: false,
+                upper: [categoryId],
+              ),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'categoryId_monthKey',
+                lower: [categoryId, monthKey],
+                includeLower: false,
+                upper: [categoryId],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'categoryId_monthKey',
+                lower: [categoryId],
+                upper: [categoryId, monthKey],
+                includeUpper: false,
+              ),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<BudgetModel, BudgetModel, QAfterWhereClause>
+  categoryIdEqualToMonthKeyGreaterThan(
+    int categoryId,
+    int monthKey, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'categoryId_monthKey',
+          lower: [categoryId, monthKey],
+          includeLower: include,
+          upper: [categoryId],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<BudgetModel, BudgetModel, QAfterWhereClause>
+  categoryIdEqualToMonthKeyLessThan(
+    int categoryId,
+    int monthKey, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'categoryId_monthKey',
+          lower: [categoryId],
+          upper: [categoryId, monthKey],
+          includeUpper: include,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<BudgetModel, BudgetModel, QAfterWhereClause>
+  categoryIdEqualToMonthKeyBetween(
+    int categoryId,
+    int lowerMonthKey,
+    int upperMonthKey, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'categoryId_monthKey',
+          lower: [categoryId, lowerMonthKey],
+          includeLower: includeLower,
+          upper: [categoryId, upperMonthKey],
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<BudgetModel, BudgetModel, QAfterWhereClause> monthKeyEqualTo(
+    int monthKey,
+  ) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'monthKey', value: [monthKey]),
+      );
+    });
+  }
+
+  QueryBuilder<BudgetModel, BudgetModel, QAfterWhereClause> monthKeyNotEqualTo(
+    int monthKey,
+  ) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'monthKey',
+                lower: [],
+                upper: [monthKey],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'monthKey',
+                lower: [monthKey],
+                includeLower: false,
+                upper: [],
+              ),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'monthKey',
+                lower: [monthKey],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'monthKey',
+                lower: [],
+                upper: [monthKey],
+                includeUpper: false,
+              ),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<BudgetModel, BudgetModel, QAfterWhereClause> monthKeyGreaterThan(
+    int monthKey, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'monthKey',
+          lower: [monthKey],
+          includeLower: include,
+          upper: [],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<BudgetModel, BudgetModel, QAfterWhereClause> monthKeyLessThan(
+    int monthKey, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'monthKey',
+          lower: [],
+          upper: [monthKey],
+          includeUpper: include,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<BudgetModel, BudgetModel, QAfterWhereClause> monthKeyBetween(
+    int lowerMonthKey,
+    int upperMonthKey, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'monthKey',
+          lower: [lowerMonthKey],
+          includeLower: includeLower,
+          upper: [upperMonthKey],
           includeUpper: includeUpper,
         ),
       );
@@ -541,6 +842,61 @@ extension BudgetModelQueryFilter
       );
     });
   }
+
+  QueryBuilder<BudgetModel, BudgetModel, QAfterFilterCondition> monthKeyEqualTo(
+    int value,
+  ) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'monthKey', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<BudgetModel, BudgetModel, QAfterFilterCondition>
+  monthKeyGreaterThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'monthKey',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<BudgetModel, BudgetModel, QAfterFilterCondition>
+  monthKeyLessThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'monthKey',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<BudgetModel, BudgetModel, QAfterFilterCondition> monthKeyBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'monthKey',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
 }
 
 extension BudgetModelQueryObject
@@ -572,6 +928,18 @@ extension BudgetModelQuerySortBy
   QueryBuilder<BudgetModel, BudgetModel, QAfterSortBy> sortByLimitMinorDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'limitMinor', Sort.desc);
+    });
+  }
+
+  QueryBuilder<BudgetModel, BudgetModel, QAfterSortBy> sortByMonthKey() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'monthKey', Sort.asc);
+    });
+  }
+
+  QueryBuilder<BudgetModel, BudgetModel, QAfterSortBy> sortByMonthKeyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'monthKey', Sort.desc);
     });
   }
 }
@@ -613,6 +981,18 @@ extension BudgetModelQuerySortThenBy
       return query.addSortBy(r'limitMinor', Sort.desc);
     });
   }
+
+  QueryBuilder<BudgetModel, BudgetModel, QAfterSortBy> thenByMonthKey() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'monthKey', Sort.asc);
+    });
+  }
+
+  QueryBuilder<BudgetModel, BudgetModel, QAfterSortBy> thenByMonthKeyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'monthKey', Sort.desc);
+    });
+  }
 }
 
 extension BudgetModelQueryWhereDistinct
@@ -626,6 +1006,12 @@ extension BudgetModelQueryWhereDistinct
   QueryBuilder<BudgetModel, BudgetModel, QDistinct> distinctByLimitMinor() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'limitMinor');
+    });
+  }
+
+  QueryBuilder<BudgetModel, BudgetModel, QDistinct> distinctByMonthKey() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'monthKey');
     });
   }
 }
@@ -647,6 +1033,12 @@ extension BudgetModelQueryProperty
   QueryBuilder<BudgetModel, int, QQueryOperations> limitMinorProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'limitMinor');
+    });
+  }
+
+  QueryBuilder<BudgetModel, int, QQueryOperations> monthKeyProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'monthKey');
     });
   }
 }

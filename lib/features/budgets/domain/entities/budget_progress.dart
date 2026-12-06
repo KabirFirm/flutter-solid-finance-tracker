@@ -1,17 +1,17 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../../core/domain/money.dart';
-import '../../../categories/domain/entities/category.dart';
+import '../../../categories/domain/entities/category_entity.dart';
 
 part 'budget_progress.freezed.dart';
 
-/// How much of a budget has been used in a given month.
+/// How much of a budget has been used.
 @freezed
 abstract class BudgetProgress with _$BudgetProgress {
   const BudgetProgress._();
 
   const factory BudgetProgress({
-    required Category category,
+    required CategoryEntity category,
     required Money limit,
     required Money spent,
   }) = _BudgetProgress;
@@ -19,8 +19,8 @@ abstract class BudgetProgress with _$BudgetProgress {
   /// Negative when the budget is exceeded.
   Money get remaining => limit - spent;
 
-  /// Spent as a fraction of the limit; can be above 1.
-  double get usedRatio => spent.ratioOf(limit);
+  /// Spent as a fraction of the limit; above 1 when exceeded.
+  double get utilization => spent.ratioOf(limit);
 
   bool get isOverBudget => spent > limit;
 }

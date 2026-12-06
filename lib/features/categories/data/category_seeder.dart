@@ -1,5 +1,5 @@
 import '../../../core/domain/transaction_type.dart';
-import '../domain/entities/category.dart';
+import '../domain/entities/category_entity.dart';
 import '../domain/repositories/category_repository.dart';
 
 /// Creates the starter categories the first time the app runs.
@@ -9,77 +9,77 @@ class CategorySeeder {
   final CategoryRepository _categories;
 
   static const defaults = [
-    Category(
+    CategoryEntity(
       name: 'Groceries',
       type: TransactionType.expense,
       iconKey: 'cart',
       colorValue: 0xFF2E7D32,
       isDefault: true,
     ),
-    Category(
+    CategoryEntity(
       name: 'Dining',
       type: TransactionType.expense,
       iconKey: 'restaurant',
       colorValue: 0xFFEF6C00,
       isDefault: true,
     ),
-    Category(
+    CategoryEntity(
       name: 'Transport',
       type: TransactionType.expense,
       iconKey: 'car',
       colorValue: 0xFF1565C0,
       isDefault: true,
     ),
-    Category(
+    CategoryEntity(
       name: 'Housing',
       type: TransactionType.expense,
       iconKey: 'home',
       colorValue: 0xFF6A1B9A,
       isDefault: true,
     ),
-    Category(
+    CategoryEntity(
       name: 'Bills',
       type: TransactionType.expense,
       iconKey: 'receipt',
       colorValue: 0xFF00838F,
       isDefault: true,
     ),
-    Category(
+    CategoryEntity(
       name: 'Health',
       type: TransactionType.expense,
       iconKey: 'health',
       colorValue: 0xFFC62828,
       isDefault: true,
     ),
-    Category(
+    CategoryEntity(
       name: 'Entertainment',
       type: TransactionType.expense,
       iconKey: 'movie',
       colorValue: 0xFFAD1457,
       isDefault: true,
     ),
-    Category(
+    CategoryEntity(
       name: 'Shopping',
       type: TransactionType.expense,
       iconKey: 'bag',
       colorValue: 0xFF4E342E,
       isDefault: true,
     ),
-    Category(
+    CategoryEntity(
       name: 'Salary',
       type: TransactionType.income,
       iconKey: 'work',
       colorValue: 0xFF2E7D32,
       isDefault: true,
     ),
-    Category(
+    CategoryEntity(
       name: 'Freelance',
       type: TransactionType.income,
       iconKey: 'laptop',
       colorValue: 0xFF1565C0,
       isDefault: true,
     ),
-    Category(
+    CategoryEntity(
       name: 'Gifts',
       type: TransactionType.income,
       iconKey: 'gift',

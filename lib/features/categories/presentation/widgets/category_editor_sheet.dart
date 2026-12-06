@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/domain/transaction_type.dart';
 import '../../../../core/presentation/category_style.dart';
-import '../../domain/entities/category.dart';
+import '../../domain/entities/category_entity.dart';
 
 /// Bottom sheet for creating or editing a category.
 ///
@@ -10,13 +10,13 @@ import '../../domain/entities/category.dart';
 class CategoryEditorSheet extends StatefulWidget {
   const CategoryEditorSheet({super.key, this.initial, required this.onSave});
 
-  final Category? initial;
-  final Future<String?> Function(Category category) onSave;
+  final CategoryEntity? initial;
+  final Future<String?> Function(CategoryEntity category) onSave;
 
   static Future<void> show(
     BuildContext context, {
-    Category? initial,
-    required Future<String?> Function(Category category) onSave,
+    CategoryEntity? initial,
+    required Future<String?> Function(CategoryEntity category) onSave,
   }) => showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -47,7 +47,7 @@ class _CategoryEditorSheetState extends State<CategoryEditorSheet> {
     setState(() => _saving = true);
     final base =
         widget.initial ??
-        Category(name: '', type: _type, iconKey: _iconKey, colorValue: 0);
+        CategoryEntity(name: '', type: _type, iconKey: _iconKey, colorValue: 0);
     final error = await widget.onSave(
       base.copyWith(
         name: _name.text,

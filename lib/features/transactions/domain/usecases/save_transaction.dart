@@ -1,28 +1,49 @@
+import '../../../../core/domain/app_exception.dart';
+import '../../../../core/domain/clock.dart';
 import '../entities/transaction_entity.dart';
+import '../entities/transaction_input.dart';
 import '../repositories/transaction_repository.dart';
-import '../rules/transaction_rule.dart';
+import '../validation/transaction_validator.dart';
 
-/// Checks every [TransactionRule] and then stores the transaction.
+/// Creates or updates a transaction: tidies the input, stamps the times,
+/// validates, then stores.
 class SaveTransaction {
-  SaveTransaction(this._writer, this._rules);
+  SaveTransaction(this._reader, this._writer, this._validator, this._clock);
 
+  final TransactionReader _reader;
   final TransactionWriter _writer;
-  final List<TransactionRule> _rules;
+  final TransactionValidator _validator;
+  final Clock _clock;
 
   /// Returns the id of the saved transaction.
   ///
-  /// Throws a `ValidationException` from the first rule that fails; nothing
-  /// is saved in that case.
-  Future<int> call(TransactionEntity transaction) async {
-    final normalized = _normalize(transaction);
-    for (final rule in _rules) {
-      await rule.enforce(normalized);
-    }
-    return _writer.save(normalized);
+  /// Throws a [ValidationException] listing every broken rule (nothing is
+  /// saved), or a [NotFoundException] when updating a deleted transaction.
+  Future<int> call(TransactionInput input) async {
+    final createdAt = await _createdAtFor(input.id);
+    final description = input.description?.trim();
+    final transaction = TransactionEntity(
+      id: input.id,
+      title: input.title.trim(),
+      amount: input.amount,
+      type: input.type,
+      categoryId: input.categoryId,
+      description: (description?.isEmpty ?? true) ? null : description,
+      transactionDate: input.transactionDate,
+      createdAt: createdAt,
+      updatedAt: _clock.now(),
+    );
+    await _validator.validate(transaction);
+    return _writer.save(transaction);
   }
 
-  static TransactionEntity _normalize(TransactionEntity transaction) {
-    final note = transaction.note?.trim();
-    return transaction.copyWith(note: (note?.isEmpty ?? true) ? null : note);
+  /// Keeps the original creation time when updating.
+  Future<DateTime> _createdAtFor(int? id) async {
+    if (id == null) return _clock.now();
+    final existing = await _reader.getById(id);
+    if (existing == null) {
+      throw const NotFoundException('This transaction no longer exists.');
+    }
+    return existing.createdAt;
   }
 }

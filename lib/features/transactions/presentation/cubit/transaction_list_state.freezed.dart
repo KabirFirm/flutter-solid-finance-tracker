@@ -639,7 +639,7 @@ as List<TransactionListItem>,
 /// @nodoc
 mixin _$TransactionListItem {
 
- TransactionEntity get transaction; Category? get category;
+ TransactionEntity get transaction; CategoryEntity? get category;
 /// Create a copy of TransactionListItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -675,11 +675,11 @@ abstract mixin class $TransactionListItemCopyWith<$Res>  {
   factory $TransactionListItemCopyWith(TransactionListItem value, $Res Function(TransactionListItem) _then) = _$TransactionListItemCopyWithImpl;
 @useResult
 $Res call({
- TransactionEntity transaction, Category? category
+ TransactionEntity transaction, CategoryEntity? category
 });
 
 
-$TransactionEntityCopyWith<$Res> get transaction;$CategoryCopyWith<$Res>? get category;
+$TransactionEntityCopyWith<$Res> get transaction;$CategoryEntityCopyWith<$Res>? get category;
 
 }
 /// @nodoc
@@ -696,7 +696,7 @@ class _$TransactionListItemCopyWithImpl<$Res>
   return _then(TransactionListItem(
 transaction: null == transaction ? _self.transaction : transaction // ignore: cast_nullable_to_non_nullable
 as TransactionEntity,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
-as Category?,
+as CategoryEntity?,
   ));
 }
 /// Create a copy of TransactionListItem
@@ -712,12 +712,12 @@ $TransactionEntityCopyWith<$Res> get transaction {
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$CategoryCopyWith<$Res>? get category {
+$CategoryEntityCopyWith<$Res>? get category {
     if (_self.category == null) {
     return null;
   }
 
-  return $CategoryCopyWith<$Res>(_self.category!, (value) {
+  return $CategoryEntityCopyWith<$Res>(_self.category!, (value) {
     return _then(_self.copyWith(category: value));
   });
 }
@@ -802,7 +802,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TransactionEntity transaction,  Category? category)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TransactionEntity transaction,  CategoryEntity? category)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TransactionListItem() when $default != null:
 return $default(_that.transaction,_that.category);case _:
@@ -823,7 +823,7 @@ return $default(_that.transaction,_that.category);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TransactionEntity transaction,  Category? category)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TransactionEntity transaction,  CategoryEntity? category)  $default,) {final _that = this;
 switch (_that) {
 case _TransactionListItem():
 return $default(_that.transaction,_that.category);case _:
@@ -843,7 +843,7 @@ return $default(_that.transaction,_that.category);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TransactionEntity transaction,  Category? category)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TransactionEntity transaction,  CategoryEntity? category)?  $default,) {final _that = this;
 switch (_that) {
 case _TransactionListItem() when $default != null:
 return $default(_that.transaction,_that.category);case _:
@@ -862,7 +862,7 @@ class _TransactionListItem implements TransactionListItem {
   
 
 @override final  TransactionEntity transaction;
-@override final  Category? category;
+@override final  CategoryEntity? category;
 
 /// Create a copy of TransactionListItem
 /// with the given fields replaced by the non-null parameter values.
@@ -896,11 +896,11 @@ abstract mixin class _$TransactionListItemCopyWith<$Res> implements $Transaction
   factory _$TransactionListItemCopyWith(_TransactionListItem value, $Res Function(_TransactionListItem) _then) = __$TransactionListItemCopyWithImpl;
 @override @useResult
 $Res call({
- TransactionEntity transaction, Category? category
+ TransactionEntity transaction, CategoryEntity? category
 });
 
 
-@override $TransactionEntityCopyWith<$Res> get transaction;@override $CategoryCopyWith<$Res>? get category;
+@override $TransactionEntityCopyWith<$Res> get transaction;@override $CategoryEntityCopyWith<$Res>? get category;
 
 }
 /// @nodoc
@@ -917,7 +917,7 @@ class __$TransactionListItemCopyWithImpl<$Res>
   return _then(_TransactionListItem(
 transaction: null == transaction ? _self.transaction : transaction // ignore: cast_nullable_to_non_nullable
 as TransactionEntity,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
-as Category?,
+as CategoryEntity?,
   ));
 }
 
@@ -934,12 +934,12 @@ $TransactionEntityCopyWith<$Res> get transaction {
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$CategoryCopyWith<$Res>? get category {
+$CategoryEntityCopyWith<$Res>? get category {
     if (_self.category == null) {
     return null;
   }
 
-  return $CategoryCopyWith<$Res>(_self.category!, (value) {
+  return $CategoryEntityCopyWith<$Res>(_self.category!, (value) {
     return _then(_self.copyWith(category: value));
   });
 }

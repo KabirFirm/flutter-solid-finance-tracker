@@ -54,6 +54,8 @@ void main() {
         StreamController<int>(onCancel: () => cancelled++);
     final first = source();
     final second = source();
+    addTearDown(first.close);
+    addTearDown(second.close);
 
     final subscription = combineLatest2(
       first.stream,

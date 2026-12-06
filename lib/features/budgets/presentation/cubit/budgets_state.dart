@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../../categories/domain/entities/category.dart';
+import '../../../categories/domain/entities/category_entity.dart';
 import '../../domain/entities/budget_progress.dart';
 
 part 'budgets_state.freezed.dart';
@@ -13,7 +13,7 @@ sealed class BudgetsState with _$BudgetsState {
     required List<BudgetProgress> progress,
 
     /// Expense categories that have no budget yet.
-    required List<Category> unbudgetedCategories,
+    required List<CategoryEntity> unbudgetedCategories,
   }) = BudgetsLoaded;
 
   const factory BudgetsState.failure(String message) = BudgetsFailure;

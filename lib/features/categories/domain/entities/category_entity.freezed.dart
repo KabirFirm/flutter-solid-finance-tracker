@@ -3,7 +3,7 @@
 // ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
-part of 'category.dart';
+part of 'category_entity.dart';
 
 // **************************************************************************
 // FreezedGenerator
@@ -13,42 +13,42 @@ part of 'category.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
-mixin _$Category {
+mixin _$CategoryEntity {
 
  int? get id; String get name; TransactionType get type; String get iconKey; int get colorValue; bool get isArchived; bool get isDefault;
-/// Create a copy of Category
+/// Create a copy of CategoryEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$CategoryCopyWith<Category> get copyWith => _$CategoryCopyWithImpl<Category>(this as Category, _$identity);
+$CategoryEntityCopyWith<CategoryEntity> get copyWith => _$CategoryEntityCopyWithImpl<CategoryEntity>(this as CategoryEntity, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  final _this = this as Category;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Category&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.iconKey, _this.iconKey) || other.iconKey == _this.iconKey)&&(identical(other.colorValue, _this.colorValue) || other.colorValue == _this.colorValue)&&(identical(other.isArchived, _this.isArchived) || other.isArchived == _this.isArchived)&&(identical(other.isDefault, _this.isDefault) || other.isDefault == _this.isDefault));
+  final _this = this as CategoryEntity;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CategoryEntity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.iconKey, _this.iconKey) || other.iconKey == _this.iconKey)&&(identical(other.colorValue, _this.colorValue) || other.colorValue == _this.colorValue)&&(identical(other.isArchived, _this.isArchived) || other.isArchived == _this.isArchived)&&(identical(other.isDefault, _this.isDefault) || other.isDefault == _this.isDefault));
 }
 
 
 @override
 int get hashCode {
-  final _this = this as Category;
+  final _this = this as CategoryEntity;
   return Object.hash(runtimeType,_this.id,_this.name,_this.type,_this.iconKey,_this.colorValue,_this.isArchived,_this.isDefault);
 }
 
 @override
 String toString() {
-  final _this = this as Category;
-  return 'Category(id: ${_this.id}, name: ${_this.name}, type: ${_this.type}, iconKey: ${_this.iconKey}, colorValue: ${_this.colorValue}, isArchived: ${_this.isArchived}, isDefault: ${_this.isDefault})';
+  final _this = this as CategoryEntity;
+  return 'CategoryEntity(id: ${_this.id}, name: ${_this.name}, type: ${_this.type}, iconKey: ${_this.iconKey}, colorValue: ${_this.colorValue}, isArchived: ${_this.isArchived}, isDefault: ${_this.isDefault})';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $CategoryCopyWith<$Res>  {
-  factory $CategoryCopyWith(Category value, $Res Function(Category) _then) = _$CategoryCopyWithImpl;
+abstract mixin class $CategoryEntityCopyWith<$Res>  {
+  factory $CategoryEntityCopyWith(CategoryEntity value, $Res Function(CategoryEntity) _then) = _$CategoryEntityCopyWithImpl;
 @useResult
 $Res call({
  int? id, String name, TransactionType type, String iconKey, int colorValue, bool isArchived, bool isDefault
@@ -59,17 +59,17 @@ $Res call({
 
 }
 /// @nodoc
-class _$CategoryCopyWithImpl<$Res>
-    implements $CategoryCopyWith<$Res> {
-  _$CategoryCopyWithImpl(this._self, this._then);
+class _$CategoryEntityCopyWithImpl<$Res>
+    implements $CategoryEntityCopyWith<$Res> {
+  _$CategoryEntityCopyWithImpl(this._self, this._then);
 
-  final Category _self;
-  final $Res Function(Category) _then;
+  final CategoryEntity _self;
+  final $Res Function(CategoryEntity) _then;
 
-/// Create a copy of Category
+/// Create a copy of CategoryEntity
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? name = null,Object? type = null,Object? iconKey = null,Object? colorValue = null,Object? isArchived = null,Object? isDefault = null,}) {
-  return _then(Category(
+  return _then(CategoryEntity(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -84,8 +84,8 @@ as bool,
 }
 
 
-/// Adds pattern-matching-related methods to [Category].
-extension CategoryPatterns on Category {
+/// Adds pattern-matching-related methods to [CategoryEntity].
+extension CategoryEntityPatterns on CategoryEntity {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -98,10 +98,10 @@ extension CategoryPatterns on Category {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _Category value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CategoryEntity value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _Category() when $default != null:
+case _CategoryEntity() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -120,10 +120,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _Category value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CategoryEntity value)  $default,){
 final _that = this;
 switch (_that) {
-case _Category():
+case _CategoryEntity():
 return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -141,10 +141,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _Category value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CategoryEntity value)?  $default,){
 final _that = this;
 switch (_that) {
-case _Category() when $default != null:
+case _CategoryEntity() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -164,7 +164,7 @@ return $default(_that);case _:
 
 @optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  String name,  TransactionType type,  String iconKey,  int colorValue,  bool isArchived,  bool isDefault)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _Category() when $default != null:
+case _CategoryEntity() when $default != null:
 return $default(_that.id,_that.name,_that.type,_that.iconKey,_that.colorValue,_that.isArchived,_that.isDefault);case _:
   return orElse();
 
@@ -185,7 +185,7 @@ return $default(_that.id,_that.name,_that.type,_that.iconKey,_that.colorValue,_t
 
 @optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  String name,  TransactionType type,  String iconKey,  int colorValue,  bool isArchived,  bool isDefault)  $default,) {final _that = this;
 switch (_that) {
-case _Category():
+case _CategoryEntity():
 return $default(_that.id,_that.name,_that.type,_that.iconKey,_that.colorValue,_that.isArchived,_that.isDefault);case _:
   throw StateError('Unexpected subclass');
 
@@ -205,7 +205,7 @@ return $default(_that.id,_that.name,_that.type,_that.iconKey,_that.colorValue,_t
 
 @optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  String name,  TransactionType type,  String iconKey,  int colorValue,  bool isArchived,  bool isDefault)?  $default,) {final _that = this;
 switch (_that) {
-case _Category() when $default != null:
+case _CategoryEntity() when $default != null:
 return $default(_that.id,_that.name,_that.type,_that.iconKey,_that.colorValue,_that.isArchived,_that.isDefault);case _:
   return null;
 
@@ -217,8 +217,8 @@ return $default(_that.id,_that.name,_that.type,_that.iconKey,_that.colorValue,_t
 /// @nodoc
 
 
-class _Category extends Category {
-  const _Category({this.id, required this.name, required this.type, required this.iconKey, required this.colorValue, this.isArchived = false, this.isDefault = false}): super._();
+class _CategoryEntity extends CategoryEntity {
+  const _CategoryEntity({this.id, required this.name, required this.type, required this.iconKey, required this.colorValue, this.isArchived = false, this.isDefault = false}): super._();
   
 
 @override final  int? id;
@@ -229,17 +229,17 @@ class _Category extends Category {
 @override@JsonKey() final  bool isArchived;
 @override@JsonKey() final  bool isDefault;
 
-/// Create a copy of Category
+/// Create a copy of CategoryEntity
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$CategoryCopyWith<_Category> get copyWith => __$CategoryCopyWithImpl<_Category>(this, _$identity);
+_$CategoryEntityCopyWith<_CategoryEntity> get copyWith => __$CategoryEntityCopyWithImpl<_CategoryEntity>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Category&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.type, type) || other.type == type)&&(identical(other.iconKey, iconKey) || other.iconKey == iconKey)&&(identical(other.colorValue, colorValue) || other.colorValue == colorValue)&&(identical(other.isArchived, isArchived) || other.isArchived == isArchived)&&(identical(other.isDefault, isDefault) || other.isDefault == isDefault));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CategoryEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.type, type) || other.type == type)&&(identical(other.iconKey, iconKey) || other.iconKey == iconKey)&&(identical(other.colorValue, colorValue) || other.colorValue == colorValue)&&(identical(other.isArchived, isArchived) || other.isArchived == isArchived)&&(identical(other.isDefault, isDefault) || other.isDefault == isDefault));
 }
 
 
@@ -250,15 +250,15 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'Category(id: $id, name: $name, type: $type, iconKey: $iconKey, colorValue: $colorValue, isArchived: $isArchived, isDefault: $isDefault)';
+    return 'CategoryEntity(id: $id, name: $name, type: $type, iconKey: $iconKey, colorValue: $colorValue, isArchived: $isArchived, isDefault: $isDefault)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$CategoryCopyWith<$Res> implements $CategoryCopyWith<$Res> {
-  factory _$CategoryCopyWith(_Category value, $Res Function(_Category) _then) = __$CategoryCopyWithImpl;
+abstract mixin class _$CategoryEntityCopyWith<$Res> implements $CategoryEntityCopyWith<$Res> {
+  factory _$CategoryEntityCopyWith(_CategoryEntity value, $Res Function(_CategoryEntity) _then) = __$CategoryEntityCopyWithImpl;
 @override @useResult
 $Res call({
  int? id, String name, TransactionType type, String iconKey, int colorValue, bool isArchived, bool isDefault
@@ -269,17 +269,17 @@ $Res call({
 
 }
 /// @nodoc
-class __$CategoryCopyWithImpl<$Res>
-    implements _$CategoryCopyWith<$Res> {
-  __$CategoryCopyWithImpl(this._self, this._then);
+class __$CategoryEntityCopyWithImpl<$Res>
+    implements _$CategoryEntityCopyWith<$Res> {
+  __$CategoryEntityCopyWithImpl(this._self, this._then);
 
-  final _Category _self;
-  final $Res Function(_Category) _then;
+  final _CategoryEntity _self;
+  final $Res Function(_CategoryEntity) _then;
 
-/// Create a copy of Category
+/// Create a copy of CategoryEntity
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? name = null,Object? type = null,Object? iconKey = null,Object? colorValue = null,Object? isArchived = null,Object? isDefault = null,}) {
-  return _then(_Category(
+  return _then(_CategoryEntity(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
